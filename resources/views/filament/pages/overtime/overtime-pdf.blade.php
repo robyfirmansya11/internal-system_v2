@@ -69,20 +69,20 @@
             margin-top: 6px;
         }
         .main-table th, .main-table td {
-            border: 1px solid #999;
+            border: 1px solid #d0d5dd;
             padding: 4px 5px;
             text-align: center;
             vertical-align: middle;
             font-size: 9.5px;
         }
         .main-table thead tr:first-child th {
-            background-color: #f0f3f7;
+            background-color: #eff6ff;
             font-weight: bold;
             font-size: 9.5px;
             color: #1e3a5f;
         }
         .main-table .th-group {
-            background-color: #f0f3f7;
+            background-color: #eff6ff;
             color: #1e3a5f;
         }
         .main-table td.left-align {
@@ -90,7 +90,7 @@
         }
         .total-row td {
             font-weight: bold;
-            background-color: #f5f5f5;
+            background-color: #eff6ff;
             color: #1e3a5f;
         }
 
@@ -108,7 +108,7 @@
             font-size: 10.5px;
         }
         .sig-box {
-            border: 1px solid #999;
+            border: 1px solid #d0d5dd;
             border-radius: 4px;
             height: 66px;
             margin-bottom: 6px;
@@ -142,6 +142,7 @@
             text-align: right;
         }
     </style>
+@include('pdf.partials.corporate-style')
 </head>
 <body>
     @php

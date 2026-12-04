@@ -38,9 +38,12 @@ class PortalWorkspaceTest extends TestCase
         $this->assertNotEmpty($links);
 
         foreach ($links as $item) {
-            $this->assertStringContainsString('/portal/workspace/', $item['url'], $item['label']);
+            $this->assertStringContainsString('/workspace/', $item['url'], $item['label']);
             $this->get($item['url'])->assertOk()->assertSee('fi-panel-portal', false)
-                ->assertSee('portal-workspace.js', false);
+                ->assertSee('portal-workspace.js', false)
+                ->assertSee('class="ta-header"', false)
+                ->assertSee('portal-shell.css', false)
+                ->assertDontSee('class="fi-topbar"', false);
         }
 
         foreach ($panel->getResources() as $resource) {
@@ -72,15 +75,15 @@ class PortalWorkspaceTest extends TestCase
             ->call('create')->assertHasFormErrors(['nama_department' => 'required'])
             ->fillForm(['nama_department' => $name])
             ->call('create')->assertHasNoFormErrors()
-            ->assertRedirect('/portal/workspace/departments');
+            ->assertRedirect('/workspace/departments');
 
         $record = \App\Models\Department::where('nama_department', $name)->firstOrFail();
-        $this->get('/portal/workspace/departments/'.$record->id.'/edit')
+        $this->get('/workspace/departments/'.$record->id.'/edit')
             ->assertOk()->assertSee('fi-panel-portal', false);
         \Livewire\Livewire::test(\App\Filament\Resources\Departments\Pages\EditDepartment::class, ['record' => $record->id])
             ->fillForm(['nama_department' => $name.' Updated'])
             ->call('save')->assertHasNoFormErrors()
-            ->assertRedirect('/portal/workspace/departments');
+            ->assertRedirect('/workspace/departments');
         $this->assertSame($name.' Updated', $record->fresh()->nama_department);
 
         \Livewire\Livewire::test(\App\Filament\Resources\Departments\Pages\ListDepartments::class)
@@ -90,19 +93,19 @@ class PortalWorkspaceTest extends TestCase
 
     public function test_guests_and_unauthorized_staff_cannot_access_workspace(): void
     {
-        $this->get('/portal/workspace/users')->assertRedirect('/portal/workspace/login');
-        $this->get('/portal/workspace/login')->assertRedirect('/portal/login');
+        $this->get('/workspace/users')->assertRedirect('/workspace/login');
+        $this->get('/workspace/login')->assertRedirect('/login');
         $this->actingAs(User::factory()->create(['level' => Role::User]));
-        $this->get('/portal/workspace/users')->assertForbidden();
-        $this->get('/portal/workspace/assets')->assertForbidden();
-        $this->get('/portal/workspace/departments/create')->assertForbidden();
+        $this->get('/workspace/users')->assertForbidden();
+        $this->get('/workspace/assets')->assertForbidden();
+        $this->get('/workspace/departments/create')->assertForbidden();
     }
 
     public function test_original_admin_theme_and_portal_dashboard_are_preserved(): void
     {
         $this->actingAs(User::factory()->create(['level' => Role::Superadmin]));
         $this->get('/admin/users')->assertOk()->assertSee('fi-panel-admin', false)->assertDontSee('portal-workspace.js', false);
-        $this->get('/portal/workspace')->assertRedirect('/portal');
-        $this->get('/portal')->assertOk()->assertSee('/portal/workspace/users', false);
+        $this->get('/workspace')->assertRedirect('/');
+        $this->get('/')->assertOk()->assertSee('/workspace/users', false);
     }
 }

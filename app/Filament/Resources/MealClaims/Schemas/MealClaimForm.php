@@ -84,6 +84,9 @@ class MealClaimForm
                     ->label('Total Claim Amount')
                     ->prefix('Rp')
                     ->readOnly()
+                    ->hint(fn () => __('Auto-filled'))
+                    ->hintIcon('heroicon-o-bolt')
+                    ->hintColor('info')
                     ->required(),
             ]);
     }

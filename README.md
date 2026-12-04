@@ -13,14 +13,25 @@ An internal operations platform for employee services, finance requests, and app
 - **Mobile integration:** Sanctum-protected attendance and workflow APIs.
 - **Multilingual interface:** English, Bahasa Indonesia, and Simplified Chinese, with a persistent language preference.
 
+## Recent workflow additions
+
+- Per-user petty cash ledger with controlled funding, expense receipts, private file access, and CSV reports.
+- Payment applications can be marked Paid by Finance, Accounting & Tax members with mandatory PDF/image evidence.
+- Portal notification inbox with unread counts and per-account access controls.
+- Email approval, document verification, and consistent PDF approval records.
+
+### Updating an existing installation
+
+Back up the database and private storage, install locked dependencies, run `php artisan migrate --force`, build frontend assets with `npm ci && npm run build`, and refresh Laravel caches. Restart managed queue workers after deployment. New migrations preserve existing requests; existing petty cash balances must be entered by authorized Finance/Admin staff.
+
 ## Application entry points
 
 | Path | Purpose |
 | --- | --- |
-| `/portal` | Employee portal dashboard |
-| `/portal/login` | Portal sign-in |
-| `/portal/register` | Registration, when enabled |
-| `/portal/workspace` | Portal resource pages and reports |
+| `/` | Employee portal dashboard |
+| `/login` | Portal sign-in |
+| `/register` | Registration, when enabled |
+| `/workspace` | Portal resource pages and reports |
 | `/admin` | Original Filament administration panel |
 
 Both interfaces share authentication, models, authorization rules, and workflow components. The portal is inspired by TailAdmin; it does not bundle a TailAdmin Pro license. Translations apply to interface labels, not stored business data or user documents.
@@ -134,3 +145,9 @@ See [Security Policy](SECURITY.md). Do not include credentials, employee informa
 ## Licensing
 
 The application is intended for authorized internal use. No additional redistribution rights are granted by this README. Review the project's licensing terms and the licenses of its third-party dependencies before redistribution.
+
+Legacy `/portal` URLs redirect to `/`, preserving the path and query string. The Filament administration panel remains at `/admin`.
+
+Workflow email delivery and worker setup: [Email notifications](docs/EMAIL_NOTIFICATIONS.md).
+
+TailAdmin is the primary interface at `/`; sign-in is `/login`, registration is `/register`, and resource pages use `/workspace/...`. Legacy `/portal/...` and `/tailadmin/...` URLs redirect to the root routes. Previously issued signed email approval links are validated at their original path. Filament remains available at `/admin` via direct access, with no switch links in the primary UI.

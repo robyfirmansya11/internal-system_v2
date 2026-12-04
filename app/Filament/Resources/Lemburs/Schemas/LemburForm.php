@@ -59,6 +59,9 @@ class LemburForm
                     ->label('Total Overtime Hours')
                     ->numeric()
                     ->readOnly()
+                    ->hint(fn () => __('Auto-filled'))
+                    ->hintIcon('heroicon-o-bolt')
+                    ->hintColor('info')
                     ->dehydrated()
                     ->suffix('jam')
                     ->required(),

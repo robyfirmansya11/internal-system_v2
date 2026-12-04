@@ -8,16 +8,29 @@ use Tests\TestCase;
 
 class PortalTest extends TestCase
 {
+    public function test_legacy_urls_preserve_path_query_and_form_method(): void
+    {
+        $this->get('/tailadmin')->assertRedirect('/');
+        $this->get('/tailadmin/workspace/my-profile')->assertRedirect('/workspace/my-profile');
+        $this->post('/tailadmin/login', [])->assertStatus(307)->assertRedirect('/login');
+        $this->get('/portal')->assertRedirect('/');
+        $this->get('/portal/workspace/my-profile')->assertRedirect('/workspace/my-profile');
+        $this->get('/portal/workspace/companies?search=Example')->assertRedirect('/workspace/companies?search=Example');
+        $this->post('/portal/login', [])->assertStatus(307)->assertRedirect('/login');
+        $this->assertEquals(url('/workspace/my-profile'), route('filament.portal.pages.my-profile'));
+        $this->assertEquals(url('/admin/my-profile'), route('filament.admin.pages.my-profile'));
+    }
+
     public function test_guest_uses_existing_login_and_remembers_portal(): void
     {
-        $this->get('/portal')->assertRedirect(route('portal.login'));
-        $this->assertEquals(url('/portal'), session('url.intended'));
+        $this->get('/')->assertRedirect(route('portal.login'));
+        $this->assertEquals(url('/'), session('url.intended'));
     }
 
     public function test_account_without_panel_access_is_denied(): void
     {
         $user = new User(['name' => 'No access', 'level' => null]);
-        $this->actingAs($user)->get('/portal')->assertForbidden();
+        $this->actingAs($user)->get('/')->assertForbidden();
     }
 
     public function test_dashboard_view_supports_empty_and_populated_states(): void

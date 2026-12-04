@@ -34,10 +34,10 @@
 
         .main-table { width: 100%; border-collapse: collapse; margin-bottom: 0; }
         .main-table th, .main-table td {
-            border: 1px solid #999; padding: 4px 7px; vertical-align: top;
+            border: 1px solid #d0d5dd; padding: 4px 7px; vertical-align: top;
         }
         .main-table th {
-            text-align: center; font-size: 9px; background-color: #f0f0f0;
+            text-align: center; font-size: 9px; background-color: #eff6ff;
             color: #444;
         }
 
@@ -45,7 +45,7 @@
 
         .signature-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         .signature-table td {
-            border: 1px solid #999; text-align: center;
+            border: 1px solid #d0d5dd; text-align: center;
             padding: 4px; width: 20%; vertical-align: top;
         }
         .signature-space { height: 44px; position: relative; }
@@ -57,7 +57,7 @@
             letter-spacing: 1.5px; opacity: 0.75; white-space: nowrap;
         }
         .sig-name {
-            font-size: 9.5px; border-top: 1px solid #999;
+            font-size: 9.5px; border-top: 1px solid #d0d5dd;
             padding-top: 2px; margin-top: 2px; font-weight: bold;
         }
         .sig-sub { font-size: 8.5px; color: #666; margin-top: 1px; }
@@ -92,6 +92,7 @@
             font-size: 9.5px;
         }
     </style>
+@include('pdf.partials.corporate-style')
 </head>
 <body>
 
@@ -145,13 +146,13 @@
     {{-- TOTAL --}}
     <table class="w-full" style="border-collapse:collapse; margin-top:-1px;">
         <tr>
-            <td style="width:35%; border:1px solid #999; padding:5px 7px; font-weight:bold; font-size:9.5px; background:#f7f9fb; color:#1e3a5f;">
+            <td style="width:35%; border:1px solid #d0d5dd; padding:5px 7px; font-weight:bold; font-size:9.5px; background:#f7f9fb; color:#1e3a5f;">
                 Jumlah Total Yang Ditagihkan /<br>Total Amount Billed
             </td>
-            <td style="width:20%; border:1px solid #999; padding:5px 7px; font-weight:bold; color:#1e3a5f;">
+            <td style="width:20%; border:1px solid #d0d5dd; padding:5px 7px; font-weight:bold; color:#1e3a5f;">
                 Rp. {{ number_format($record->jumlah_total, 0, ',', '.') }}
             </td>
-            <td style="border:1px solid #999; padding:5px 7px;">
+            <td style="border:1px solid #d0d5dd; padding:5px 7px;">
                 <span style="font-weight:bold; font-size:9.5px; color:#555;">Terbilang / In Words:</span><br>
                 <span style="font-style:italic;">{{ $record->terbilang }}</span>
             </td>
@@ -161,7 +162,7 @@
     {{-- KETERANGAN --}}
     <table class="w-full" style="border-collapse:collapse; margin-top:-1px;">
         <tr>
-            <td style="border:1px solid #999; padding:5px 7px;">
+            <td style="border:1px solid #d0d5dd; padding:5px 7px;">
                 <div style="font-size:9px; color:#777;">Keterangan / Description</div>
                 <div>{{ $record->keterangan }}</div>
             </td>
@@ -171,7 +172,7 @@
     {{-- INFORMASI TRANSFER --}}
     <table class="w-full" style="border-collapse:collapse; margin-top:-1px;">
         <tr>
-            <td style="border:1px solid #999; padding:5px 7px;">
+            <td style="border:1px solid #d0d5dd; padding:5px 7px;">
                 <div style="font-size:9px; color:#777;">Informasi Transfer Dana / Fund Transfer Information</div>
                 <div>{{ $record->informasi_transfer }}</div>
             </td>
@@ -208,158 +209,7 @@
     @endphp
 
     {{-- SIGNATURE --}}
-    <table class="signature-table">
-        <tr>
-
-            {{-- KOLOM 1: PEMOHON --}}
-            <td>
-                <div style="font-size:9.5px;">Diajukan oleh /<br><em>Submitted by</em> :</div>
-                <div class="signature-space">
-                    <div class="stamp" style="border-color:#b45309; color:#b45309;">
-                        &#10003; SUBMITTED
-                    </div>
-                </div>
-                <div class="sig-name">
-                    {{ $record->user?->name ?? '' }}
-                </div>
-                <div class="sig-sub">
-                    {{ $labelPemohon ?? '' }}
-                </div>
-            </td>
-
-            {{-- KOLOM 2: ATASAN --}}
-            <td>
-                <div style="font-size:9.5px;">Diperiksa oleh /<br><em>Checked by</em> :</div>
-                <div class="signature-space">
-                    @if($isCancelled)
-                        <div class="stamp" style="border-color:#6b7280; color:#6b7280;">
-                            &#10007; CANCELLED
-                        </div>
-                    @elseif($record->approved_by_manager)
-                        <div class="stamp" style="border-color:#2563eb; color:#2563eb;">
-                            &#10003; CHECKED
-                        </div>
-                    @elseif($managerSudahDisetujuiFinance)
-                        <div class="stamp" style="border-color:#2563eb; color:#2563eb;">
-                            &#10003; CHECKED
-                        </div>
-                    @elseif($rejectorIsAtasan)
-                        <div class="stamp" style="border-color:#dc2626; color:#dc2626;">
-                            &#10007; REJECTED
-                        </div>
-                    @elseif($record->isRejected())
-                        <div class="stamp" style="border-color:#dc2626; color:#dc2626;">
-                            &#10007; REJECTED
-                        </div>
-                    @else
-                        <div class="stamp" style="border-color:#d97706; color:#d97706;">
-                            PENDING
-                        </div>
-                    @endif
-                </div>
-                @if($isCancelled)
-                    <div class="sig-name">
-                        {{ $record->cancelledBy?->name ?? '-' }}
-                    </div>
-                    <div class="sig-sub">
-                        {{ $record->cancelled_at?->format('d F Y, H:i') }} WIB
-                    </div>
-                @elseif($atasanPemohon)
-                    <div class="sig-name">
-                        {{ $atasanPemohon->name }}
-                    </div>
-                    <div class="sig-sub">
-                        {{ $atasanPemohon->jabatan ?? 'Manager' }}
-                    </div>
-                    @if($record->approved_by_manager && $record->approved_manager_at)
-                        <div class="sig-sub">
-                            {{ $record->approved_manager_at->format('d F Y, H:i') }} WIB
-                        </div>
-                    @elseif($managerSudahDisetujuiFinance && $record->approved_at)
-                        <div class="sig-sub">
-                            {{ $record->approved_at->format('d F Y, H:i') }} WIB
-                        </div>
-                    @endif
-                @elseif($rejectorIsAtasan)
-                    <div class="sig-name">
-                        {{ $record->rejector?->name ?? '-' }}
-                    </div>
-                    <div class="sig-sub">
-                        {{ $record->rejector?->jabatan ?? 'Manager' }}
-                    </div>
-                    <div class="sig-sub">
-                        {{ $record->rejected_at?->format('d F Y, H:i') }} WIB
-                    </div>
-                @else
-                    <div class="sig-name">&nbsp;</div>
-                @endif
-            </td>
-
-            {{-- KOLOM 3: FINANCE MANAGER --}}
-            <td>
-                <div style="font-size:9.5px;">Disetujui oleh /<br><em>Approved by</em> :</div>
-                <div class="signature-space">
-                    @if($isCancelled)
-                        <div class="stamp" style="border-color:#6b7280; color:#6b7280;">
-                            &#10007; CANCELLED
-                        </div>
-                    @elseif($isPaid || ($record->isApproved() && $record->approved_by))
-                        <div class="stamp" style="border-color:#16a34a; color:#16a34a;">
-                            &#10003; APPROVED
-                        </div>
-                    @elseif($record->isRejected())
-                        <div class="stamp" style="border-color:#dc2626; color:#dc2626;">
-                            &#10007; REJECTED
-                        </div>
-                    @else
-                        <div class="stamp" style="border-color:#d97706; color:#d97706;">
-                            PENDING
-                        </div>
-                    @endif
-                </div>
-                @if($isCancelled)
-                    <div class="sig-name">&nbsp;</div>
-                    <div class="sig-sub">Finance Manager</div>
-                @elseif($record->approver && ($record->isApproved() || $isPaid))
-                    <div class="sig-name">
-                        {{ $record->approver->name }}
-                    </div>
-                    <div class="sig-sub">Finance Manager</div>
-                    <div class="sig-sub">
-                        {{ $record->approved_at?->format('d F Y, H:i') }} WIB
-                    </div>
-                @elseif($rejectorIsLevel2)
-                    <div class="sig-name">
-                        {{ $record->rejector?->name ?? '-' }}
-                    </div>
-                    <div class="sig-sub">Finance Manager</div>
-                    <div class="sig-sub">
-                        {{ $record->rejected_at?->format('d F Y, H:i') }} WIB
-                    </div>
-                @else
-                    <div class="sig-name">&nbsp;</div>
-                    <div class="sig-sub">Finance Manager</div>
-                @endif
-            </td>
-
-            {{-- KOLOM 4: VICE PRESIDENT --}}
-            <td>
-                <div style="font-size:9.5px;">Disetujui oleh /<br><em>Approved by</em> :</div>
-                <div class="signature-space"></div>
-                <div class="sig-name">&nbsp;</div>
-                <div class="sig-sub">Vice President</div>
-            </td>
-
-            {{-- KOLOM 5: PRESIDENT DIRECTOR --}}
-            <td>
-                <div style="font-size:9.5px;">Disetujui oleh /<br><em>Approved by</em> :</div>
-                <div class="signature-space"></div>
-                <div class="sig-name">&nbsp;</div>
-                <div class="sig-sub">President Director</div>
-            </td>
-
-        </tr>
-    </table>
+    @include('pdf.partials.document-audit')
 
     {{-- BANNER PAID — muncul di bawah kotak persetujuan --}}
     @if($isPaid)

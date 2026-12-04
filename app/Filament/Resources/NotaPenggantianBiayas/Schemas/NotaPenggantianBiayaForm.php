@@ -64,11 +64,17 @@ class NotaPenggantianBiayaForm
                     ->numeric()
                     ->prefix('Rp')
                     ->readOnly()
+                    ->hint(fn () => __('Auto-filled'))
+                    ->hintIcon('heroicon-o-bolt')
+                    ->hintColor('info')
                     ->required(),
 
                 TextInput::make('terbilang')
                     ->label('In Words')
                     ->readOnly()
+                    ->hint(fn () => __('Auto-filled'))
+                    ->hintIcon('heroicon-o-bolt')
+                    ->hintColor('info')
                     ->columnSpanFull(),
 
                 Textarea::make('informasi_transfer')

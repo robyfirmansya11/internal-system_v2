@@ -64,7 +64,7 @@ class ExpenseReimbursementApiTest extends TestCase
             Sanctum::actingAs($user);$this->postJson('/api/v1/expense-reimbursements',$this->payload())->assertCreated()
                 ->assertJsonPath('data.approval_level',$level)->assertJsonPath('data.status',$level===3?'Approved':'Pending Approval');
         }
-        $this->assertDatabaseCount('notifications',4);
+        $this->assertSame(4, \Illuminate\Support\Facades\DB::table('notifications')->where('type', '!=', \App\Notifications\SubmissionInboxNotification::class)->count());
     }
     public function test_edit_replaces_details_preserves_file_and_recalculates():void {
         Sanctum::actingAs($this->applicant());$data=$this->payload();$data['lampiran']=UploadedFile::fake()->create('receipt.pdf',10,'application/pdf');

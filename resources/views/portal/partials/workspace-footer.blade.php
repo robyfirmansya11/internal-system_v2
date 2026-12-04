@@ -1,1 +1,1 @@
-<footer class="portal-workspace-footer"><span>{{ __('Internal System · Portal karyawan') }}</span><a href="{{ route('filament.admin.pages.dashboard') }}">{{ __('Buka tampilan Filament') }}</a></footer>
+<footer class="portal-workspace-footer"><span>{{ __('Internal System · Portal karyawan') }}</span><form method="POST" action="{{ route('portal.logout') }}">@csrf<button type="submit">{{ __('Keluar') }}</button></form></footer>

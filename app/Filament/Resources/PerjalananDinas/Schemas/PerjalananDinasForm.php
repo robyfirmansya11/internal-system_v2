@@ -166,14 +166,16 @@ class PerjalananDinasForm
                             ->numeric()
                             ->prefix('Rp')
                             ->readOnly()
-                            ->hint('Auto')
-                            ->hintColor('success'),
+                            ->hint(fn () => __('Auto-filled'))
+                            ->hintIcon('heroicon-o-bolt')
+                            ->hintColor('info'),
 
                         Textarea::make('terbilang')
                             ->label('Amount in Words')
                             ->readOnly()
-                            ->hint('Auto')
-                            ->hintColor('success')
+                            ->hint(fn () => __('Auto-filled'))
+                            ->hintIcon('heroicon-o-bolt')
+                            ->hintColor('info')
                             ->columnSpanFull(),
 
                         Textarea::make('catatan')

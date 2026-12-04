@@ -60,6 +60,12 @@ class RegisterSuratForm
                     ->visibility('public')
                     ->preserveFilenames()
                     ->disk('public')
+                    ->getUploadedFileUsing(function (string $file, ?\App\Models\RegisterSurat $record): ?array {
+                        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+                        if (! $record || $record->lampiran_surat !== $file || ! $disk->exists($file)) return null;
+                        return ['name' => basename($file), 'size' => $disk->size($file), 'type' => $disk->mimeType($file),
+                            'url' => route('private.register-letter-attachment', $record)];
+                    })
                     ->downloadable()
                     ->openable()
                     ->required(),

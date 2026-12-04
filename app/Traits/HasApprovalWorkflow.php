@@ -21,6 +21,17 @@ trait HasApprovalWorkflow
             $model->status ??= 'Submitted';
             $model->approval_level ??= 0;
         });
+
+        static::created(function ($model) {
+            app(\App\Services\SubmissionEmailService::class)->send($model, true);
+        });
+
+        static::updated(function ($model) {
+            if ($model->wasChanged(['status', 'approval_level'])) {
+                app(\App\Services\EmailApprovalService::class)->revoke($model);
+                app(\App\Services\SubmissionEmailService::class)->send($model, false);
+            }
+        });
     }
 
     public function approvalHistories(): MorphMany

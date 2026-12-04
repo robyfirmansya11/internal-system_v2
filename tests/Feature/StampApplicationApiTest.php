@@ -53,7 +53,7 @@ class StampApplicationApiTest extends TestCase {
             $this->postJson('/api/v1/stamp-applications',$this->payload())->assertCreated()
                 ->assertJsonPath('data.status',$title==='Finance Manager'?'Approved':'Pending Approval');
         }
-        $this->assertDatabaseCount('notifications',2);
+        $this->assertSame(2, \Illuminate\Support\Facades\DB::table('notifications')->where('type', '!=', \App\Notifications\SubmissionInboxNotification::class)->count());
     }
     public function test_missing_manager_or_department_rejected(): void {
         $user=$this->user(); $user->update(['jabatan'=>'Staff']); Sanctum::actingAs($user);

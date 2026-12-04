@@ -23,18 +23,18 @@ class LocaleTest extends TestCase
     #[DataProvider('languages')]
     public function test_language_applies_to_auth_portal_and_company_pages(string $locale, string $welcome, string $companies, string $name): void
     {
-        $this->post('/language', ['locale' => $locale, 'return_to' => '/portal/login'])
-            ->assertRedirect('/portal/login')->assertSessionHas('locale', $locale)->assertCookie('locale', $locale);
-        $this->get('/portal/login')->assertOk()->assertSee($welcome)->assertSee('lang="'.str_replace('_', '-', $locale).'"', false);
-        $this->get('/portal/register')->assertOk()->assertSee(__('Konfirmasi kata sandi'));
-        $this->post('/portal/register', [])->assertSessionHasErrors(['name', 'email', 'password']);
+        $this->post('/language', ['locale' => $locale, 'return_to' => '/login'])
+            ->assertRedirect('/login')->assertSessionHas('locale', $locale)->assertCookie('locale', $locale);
+        $this->get('/login')->assertOk()->assertSee($welcome)->assertSee('lang="'.str_replace('_', '-', $locale).'"', false);
+        $this->get('/register')->assertOk()->assertSee(__('Konfirmasi kata sandi'));
+        $this->post('/register', [])->assertSessionHasErrors(['name', 'email', 'password']);
         $this->assertSame(__('validation.required', ['attribute' => $locale === 'en' ? 'name' : __('validation.attributes.name')]), session('errors')->first('name'));
 
         $user = User::factory()->create(['level' => Role::Superadmin]);
         $company = Company::create(['nama' => 'Original Company '.uniqid(), 'kode' => 'LANG']);
         $this->actingAs($user);
-        $this->get('/portal')->assertOk()->assertSee($companies);
-        foreach (['portal/workspace', 'admin'] as $path) {
+        $this->get('/')->assertOk()->assertSee($companies);
+        foreach (['workspace', 'admin'] as $path) {
             $this->get('/'.$path.'/companies')->assertOk()->assertSee($companies)->assertSee($name);
         }
         Filament::setCurrentPanel(Filament::getPanel('portal'));
@@ -45,15 +45,15 @@ class LocaleTest extends TestCase
 
     public function test_language_cookie_is_used_without_a_session_preference(): void
     {
-        $this->withCookie('locale', 'zh_CN')->get('/portal/login')->assertOk()->assertSee('欢迎回来');
+        $this->withCookie('locale', 'zh_CN')->get('/login')->assertOk()->assertSee('欢迎回来');
     }
 
     public function test_invalid_locale_is_rejected_and_redirects_cannot_leave_the_site(): void
     {
         $this->post('/language', ['locale' => '../../invalid'])->assertSessionHasErrors('locale');
         foreach (['https://example.com', '//example.com', '/\\example.com'] as $url) {
-            $this->post('/language', ['locale' => 'id', 'return_to' => $url])->assertRedirect('/portal');
+            $this->post('/language', ['locale' => 'id', 'return_to' => $url])->assertRedirect('/');
         }
-        $this->post('/language', ['locale' => 'en', 'return_to' => '/portal/workspace/companies?search=Example'])->assertRedirect('/portal/workspace/companies?search=Example');
+        $this->post('/language', ['locale' => 'en', 'return_to' => '/workspace/companies?search=Example'])->assertRedirect('/workspace/companies?search=Example');
     }
 }

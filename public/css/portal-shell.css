@@ -1,0 +1,67 @@
+@import url("portal-selects.css?v=20261203");
+/* Shared TailAdmin shell for the dashboard and every workspace page. */
+.ta-header{box-sizing:border-box;height:90px;border-bottom:1px solid var(--border);background:var(--surface);color:var(--text);padding:0 36px;display:flex;align-items:center;justify-content:space-between;gap:20px;font:14px/1.5 'Segoe UI',sans-serif}
+.ta-header a{color:inherit;text-decoration:none}.ta-breadcrumb{color:var(--muted)!important}.ta-breadcrumb span{margin:0 14px;color:#98a2b3}.ta-breadcrumb strong{color:var(--text);font-weight:500}.ta-account,.ta-identity{display:flex;align-items:center;gap:12px}.ta-user strong{font-weight:600}.ta-user small{display:block;color:var(--muted);font-size:12px}.ta-avatar{display:grid;place-items:center;background:#e0e7ff;color:#3538cd;width:42px;height:42px;border-radius:50%;font-weight:700;flex-shrink:0}.ta-icon{display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;background:var(--surface);color:var(--text);width:42px;height:42px;font-size:22px;cursor:pointer;flex-shrink:0}.ta-menu{display:none}
+.fi-panel-portal{--bg:var(--portal-background);--surface:var(--portal-surface);--border:var(--portal-border);--text:var(--portal-text);--muted:var(--portal-muted);--topbar-height:90px;background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif}
+.fi-panel-portal .fi-layout,.fi-panel-portal .fi-main-ctn{background:var(--bg)}
+.fi-panel-portal .fi-sidebar-header{display:flex;height:176px;min-height:176px;border:0;box-shadow:none;padding:32px 22px}
+.fi-panel-portal .fi-sidebar-header-logo-ctn{display:flex;justify-content:center}
+.fi-panel-portal .fi-sidebar-nav{padding:0 22px 32px;gap:18px}
+.fi-panel-portal .fi-sidebar-nav-groups{gap:18px}
+.fi-panel-portal .fi-sidebar-item-label{color:var(--muted);font-weight:400}
+.fi-panel-portal .fi-sidebar-item .fi-icon{color:var(--muted);width:22px;height:22px}
+.fi-panel-portal .fi-sidebar-item-btn{padding:12px;min-height:46px;gap:12px}
+.fi-panel-portal .fi-main{padding-top:32px;max-width:1600px}
+.ta-workspace-header{position:sticky;top:0;z-index:25}
+@media(min-width:1024px){.ta-workspace-header{margin-left:270px}.fi-panel-portal.fi-body-has-topbar .fi-sidebar{position:fixed;top:0;height:100dvh;width:270px}.fi-panel-portal .fi-main-ctn{margin-left:270px}}
+@media(max-width:1023px){.ta-menu{display:grid}.ta-header{padding:0 20px}.sidebar{display:none;top:90px}.menu-open .sidebar{display:block}.workspace{margin-left:0}.fi-panel-portal .fi-sidebar-header{height:150px;min-height:150px}.ta-breadcrumb{margin-right:auto}}
+@media(min-width:1024px){.sidebar{width:270px;padding:32px 22px}.workspace{margin-left:270px}}
+@media(max-width:640px){.ta-header{height:auto;min-height:90px;flex-wrap:wrap;padding:12px 16px;gap:12px}.ta-header .language-switcher{order:3;width:100%;justify-content:flex-end}.ta-breadcrumb,.ta-user small{display:none}.ta-account{margin-left:auto}.ta-user strong{display:block;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sidebar{top:126px}}
+
+/* Visible action indicates the theme available on the next click. */
+.ta-theme-sun{display:none}.dark .ta-theme-sun{display:inline}.dark .ta-theme-moon{display:none}
+.ta-icon:hover{background:var(--soft,#eef2ff)}.ta-icon:focus-visible{outline:3px solid #465fff55;outline-offset:2px}
+/* TailAdmin data surfaces, scoped to the alternative panel. */
+.fi-panel-portal .fi-ta-ctn,.fi-panel-portal .fi-section,.fi-panel-portal .fi-sc-tabs{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:none}
+.fi-panel-portal .fi-ta-header,.fi-panel-portal .fi-ta-header-toolbar{padding:20px 24px;border-color:var(--border);background:var(--surface)}
+.fi-panel-portal .fi-ta-header-heading,.fi-panel-portal .fi-section-header-heading{font-size:18px;font-weight:600;color:var(--text)}
+.fi-panel-portal .fi-ta-table{font-size:14px;border-collapse:collapse}
+.fi-panel-portal .fi-ta-header-cell{background:var(--bg);padding-block:16px;border-color:var(--border)}
+.fi-panel-portal .fi-ta-header-cell-label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.fi-panel-portal .fi-ta-row{background:var(--surface)}
+.fi-panel-portal .fi-ta-row:hover{background:var(--bg)}
+.fi-panel-portal .fi-ta-cell,.fi-panel-portal .fi-ta-content,.fi-panel-portal .fi-ta-table tbody,.fi-panel-portal .fi-ta-table tr{border-color:var(--border)}
+.fi-panel-portal .fi-ta-text{padding-block:18px}
+.fi-panel-portal .fi-ta-text-item:not(.fi-color){color:var(--text)}
+.fi-panel-portal .fi-pagination{padding:18px 24px;border-top:1px solid var(--border);color:var(--muted)}
+.fi-panel-portal .fi-section-header{padding:22px 24px;border-color:var(--border)}
+.fi-panel-portal .fi-section-content{padding:24px}
+.fi-panel-portal .fi-fo-field{row-gap:8px}
+.fi-panel-portal .fi-fo-field-label-content{color:var(--text);font-weight:500;font-size:14px}
+.fi-panel-portal .fi-input-wrp{border:1px solid var(--border);border-radius:8px;background:var(--surface);box-shadow:0 1px 2px #10182805;transition:border-color .15s,box-shadow .15s}
+.fi-panel-portal .fi-input-wrp:focus-within:not(.fi-disabled){border-color:#465fff;box-shadow:0 0 0 3px #465fff26}
+.fi-panel-portal .fi-input-wrp.fi-invalid{border-color:#f04438}
+.fi-panel-portal .fi-input-wrp.fi-invalid:focus-within{box-shadow:0 0 0 3px #f0443826}
+.fi-panel-portal .fi-input-wrp.fi-disabled{background:var(--bg);opacity:.7}
+.fi-panel-portal .fi-input,.fi-panel-portal select.fi-select-input,.fi-panel-portal .fi-select-input-btn{min-height:44px;color:var(--text);font-size:14px}
+.fi-panel-portal .fi-fo-textarea textarea{padding:12px 14px;color:var(--text);font-size:14px;line-height:1.6}
+.fi-panel-portal input::placeholder,.fi-panel-portal textarea::placeholder{color:var(--muted);opacity:.75}
+.fi-panel-portal .fi-select-input option{background:var(--surface);color:var(--text)}
+.fi-panel-portal .fi-dropdown-panel,.fi-panel-portal .fi-select-input-dropdown,.fi-panel-portal .fi-modal-window{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px}
+.fi-panel-portal .fi-tabs{padding:6px;gap:6px;background:var(--bg);border-color:var(--border);box-shadow:none}
+.fi-panel-portal .fi-tabs-item{padding:10px 16px;border-radius:8px;color:var(--muted)}
+.fi-panel-portal .fi-tabs-item.fi-active{background:var(--portal-soft);color:var(--portal-accent)}
+.fi-panel-portal .fi-btn{min-height:42px;border-radius:8px;font-weight:500;box-shadow:none}
+.fi-panel-portal .fi-btn.fi-color-primary{background:#465fff;color:#fff}
+.fi-panel-portal .fi-btn.fi-color-primary:hover{background:#3641f5}
+.fi-panel-portal .fi-btn.fi-color-gray{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.fi-panel-portal .fi-checkbox-input{border-radius:5px;border-color:var(--border)}
+@media(max-width:640px){.fi-panel-portal .fi-ta-header,.fi-panel-portal .fi-ta-header-toolbar,.fi-panel-portal .fi-section-header,.fi-panel-portal .fi-section-content{padding:16px}.fi-panel-portal .fi-pagination{padding:16px}.fi-panel-portal .fi-tabs-item{padding:10px 12px}}
+
+/* Shared account dropdown. Native details also works without JavaScript. */
+.ta-profile-menu{position:relative}.ta-profile-menu>summary{cursor:pointer;list-style:none;border-radius:10px;padding:4px;outline-offset:4px}.ta-profile-menu>summary::-webkit-details-marker{display:none}.ta-profile-menu>summary:focus-visible{outline:3px solid #465fff55}.ta-profile-chevron{width:18px;height:18px;color:var(--muted);transition:transform .15s}.ta-profile-menu[open] .ta-profile-chevron{transform:rotate(180deg)}.ta-avatar{overflow:hidden}.ta-avatar img{width:100%;height:100%;object-fit:cover}.ta-profile-menu .ta-avatar{border-radius:10px}
+.ta-profile-dropdown{position:absolute;right:0;top:calc(100% + 16px);z-index:60;width:310px;max-width:calc(100vw - 32px);background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:0 8px 24px #10182818;overflow:hidden;color:var(--text)}
+.ta-profile-heading{padding:22px 24px;border-bottom:1px solid var(--border)}.ta-profile-heading strong{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}.ta-profile-heading>span{display:block;margin-top:4px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.ta-profile-links{padding:12px}.ta-profile-link,.ta-profile-language{display:flex;align-items:center;gap:12px;min-height:54px;padding:12px;border-radius:8px;font-size:14px;font-weight:500}.ta-profile-link:hover{background:var(--soft,var(--portal-soft))}.ta-profile-icon{width:23px;height:23px;flex-shrink:0;color:var(--muted)}.ta-profile-language{flex-wrap:wrap}.ta-profile-language .language-switcher{margin-left:auto;width:auto;order:initial}.ta-profile-language .language-switcher select{max-width:135px;min-height:36px;padding:6px 8px;font-size:12px}
+.ta-profile-logout{border-top:1px solid var(--border);padding:12px}.ta-profile-logout button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-radius:8px;background:transparent;color:#f04438;font:500 14px/1.5 'Segoe UI',sans-serif;cursor:pointer;text-align:left}.ta-profile-logout .ta-profile-icon{color:inherit}.ta-profile-logout button:hover{background:#f0443810}.ta-header{position:relative;z-index:30}.ta-breadcrumb{margin-right:auto}
+@media(max-width:640px){.ta-header{min-height:90px}.ta-profile-menu .ta-user{display:none}.ta-profile-dropdown{top:calc(100% + 12px)}.sidebar{top:90px}}

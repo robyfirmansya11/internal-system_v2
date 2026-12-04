@@ -2,8 +2,6 @@
 
 namespace App\Filament\Widgets;
 
-use App\Models\Attendance;
-use App\Models\User;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
@@ -26,22 +24,13 @@ class AttendanceTodayWidget extends BaseWidget
             return [];
         }
 
-        $totalEmployees = User::count();
-
-        $presentToday = Attendance::whereDate('date', today())
-            ->where('status', 'present')
-            ->count();
-
-        $lateToday = Attendance::whereDate('date', today())
-            ->where('status', 'late')
-            ->count();
-
-        // Employees who have actually checked in today
-        $checkedInToday = Attendance::whereDate('date', today())
-            ->whereNotNull('clock_in')
-            ->count();
-
-        $pendingCheckIn = $totalEmployees - $checkedInToday;
+        [
+            'totalEmployees' => $totalEmployees,
+            'presentToday' => $presentToday,
+            'lateToday' => $lateToday,
+            'checkedInToday' => $checkedInToday,
+            'pendingCheckIn' => $pendingCheckIn,
+        ] = \App\Services\AttendanceDashboardService::summary();
 
         return [
             Stat::make('Present Today', $presentToday)

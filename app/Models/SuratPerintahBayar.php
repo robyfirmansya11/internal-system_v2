@@ -12,7 +12,7 @@ class SuratPerintahBayar extends Model
     use HasApprovalWorkflow, SoftDeletes;
 
     /**
-     * Approval: Atasan (level 1) → Finance Manager (level 2).
+     * Approval: Atasan (level 1) â†’ Finance Manager (level 2).
      */
     const APPROVAL_LEVELS = 2;
 
@@ -47,6 +47,7 @@ class SuratPerintahBayar extends Model
         'rejected_note',
         'cancelled_by',
         'cancelled_at',
+        'payment_receipt',
         'paid_by',
         'paid_at',
         'customer',
@@ -182,10 +183,10 @@ class SuratPerintahBayar extends Model
 
     /*
     |--------------------------------------------------------------------------
-    | OVERRIDE TRAIT — Approval khusus SPB
+    | OVERRIDE TRAIT â€” Approval khusus SPB
     | Kolom spesifik:
-    | - approved_by_manager / approved_manager_at → Atasan (level 1)
-    | - approved_by / approved_at               → Finance Manager (level 2)
+    | - approved_by_manager / approved_manager_at â†’ Atasan (level 1)
+    | - approved_by / approved_at               â†’ Finance Manager (level 2)
     |--------------------------------------------------------------------------
     */
 
@@ -231,7 +232,7 @@ class SuratPerintahBayar extends Model
 
     /**
      * Override approveByAdmin dari trait.
-     * Finance Manager approve → simpan ke approved_by / approved_at.
+     * Finance Manager approve â†’ simpan ke approved_by / approved_at.
      */
     public function approveByAdmin(User $approver): bool
     {
@@ -291,44 +292,29 @@ class SuratPerintahBayar extends Model
         );
     }
 
-    public function markAsPaid(): void
+    public function markAsPaid(\Illuminate\Http\UploadedFile $receipt): void
     {
-        $this->update([
-            'status' => 'Paid',
-            'paid_at' => now(),
-            'paid_by' => auth()->id(),
-        ]);
+        $actor=auth()->user();
+        abort_unless($actor && $actor->isFinanceAccountingTaxMember(),403);
+        \Illuminate\Support\Facades\Validator::make(['receipt'=>$receipt],['receipt'=>'required|file|mimes:pdf,jpg,jpeg,png|max:10240'])->validate();
+        $path=null;
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function() use($actor,$receipt,&$path){
+                $record=static::whereKey($this->id)->lockForUpdate()->firstOrFail();
+                abort_unless($record->status==='Approved',409,'Only approved requests can be marked as paid.');
+                $path=$receipt->store('payment-receipts','private');
+                $record->update(['status'=>'Paid','paid_at'=>now(),'paid_by'=>$actor->id,'payment_receipt'=>$path]);
+                $record->recordApprovalHistory($actor,'Paid','Approved');
+            });
+        } catch (\Throwable $e) {
+            if($path) \Illuminate\Support\Facades\Storage::disk('private')->delete($path);
+            throw $e;
+        }
+        $this->refresh();
     }
 
     public function canBeMarkedAsPaid(): bool
     {
-        $user = auth()->user();
-
-        if (! $user) {
-            return false;
-        }
-
-        // Cek apakah user department-nya FAT
-        $userDepartment = $user->departments->first()?->nama_department;
-
-        $fatNames = [
-            'FAT',
-            'Finance, Accounting dan Tax',
-            'Finance, Accounting & Tax',
-            'Finance Accounting Tax',
-            'FAT Department',
-        ];
-
-        $userIsFat = in_array($userDepartment, $fatNames, true);
-
-        // Bisa mark PAID kalau:
-        // 1. Sudah Approved
-        // 2. Belum PAID
-        // 3. User department-nya FAT (siapapun rolenya)
-        // 4. SPB ini memang untuk department FAT
-        return $this->isApproved()
-            && ! $this->isPaid()
-            && $userIsFat;
-
+        return $this->status==='Approved' && (auth()->user()?->isFinanceAccountingTaxMember() ?? false);
     }
 }

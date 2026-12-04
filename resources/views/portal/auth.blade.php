@@ -12,7 +12,6 @@
     <main class="auth-layout">
         <section class="auth-form-panel" aria-labelledby="auth-title">
             @include('portal.partials.language-switcher')
-            <a class="auth-back" href="{{ route('filament.admin.auth.login') }}">{{ __('Panel administrasi Filament') }}</a>
             <div class="auth-form-wrap">
                 <a class="brand auth-mobile-brand" href="{{ route('portal.login') }}"><img class="portal-brand-logo" src="{{ asset('Logo_InSys.png') }}" alt="Internal System"></a>
                 <p class="auth-eyebrow">{{ __('EMPLOYEE WORKSPACE') }}</p>

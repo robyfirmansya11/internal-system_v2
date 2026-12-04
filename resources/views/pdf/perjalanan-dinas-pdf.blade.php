@@ -47,7 +47,7 @@
             gap: 12px;
         }
         .tanggal-box {
-            border: 1px solid #000;
+            border: 1px solid #d0d5dd;
             padding: 2px 8px;
             min-width: 30px;
             text-align: center;
@@ -59,7 +59,7 @@
         }
 table th,
 table td {
-    border: 1px solid #000;
+    border: 1px solid #d0d5dd;
     padding: 4px 5px;
     text-align: center;
     font-size: 9px;
@@ -71,7 +71,7 @@ tbody tr {
 }
 
         table th {
-            background-color: #f5f5f5;
+            background-color: #eff6ff;
             font-weight: bold;
         }
         .text-left {
@@ -83,8 +83,8 @@ tbody tr {
         .section-label {
             font-weight: bold;
             padding: 4px 6px;
-            background: #f5f5f5;
-            border: 1px solid #000;
+            background: #eff6ff;
+            border: 1px solid #d0d5dd;
         }
         .info-row td {
             padding: 4px 6px;
@@ -102,7 +102,7 @@ tbody tr {
 }
 
 .signature-table td {
-    border: 1px solid #000;
+    border: 1px solid #d0d5dd;
     text-align: center;
     padding: 5px;
     width: 20%;
@@ -116,13 +116,13 @@ tbody tr {
 
 .signature-name {
     font-size: 10px;
-    border-top: 1px solid #000;
+    border-top: 1px solid #d0d5dd;
     padding-top: 3px;
     margin-top: 3px;
 }
         .signature-name {
             margin-top: 50px;
-            border-top: 1px solid #000;
+            border-top: 1px solid #d0d5dd;
             padding-top: 4px;
             font-weight: bold;
         }
@@ -170,6 +170,7 @@ table td {
     white-space: nowrap;
 }
     </style>
+@include('pdf.partials.corporate-style')
 </head>
 <body>
 
@@ -198,15 +199,15 @@ table td {
     {{-- INFO KARYAWAN --}}
     <table style="margin-bottom: 6px;">
         <tr>
-            <td style="width: 30%; text-align: left; background: #f5f5f5; font-weight: bold;">Nama / Name</td>
+            <td style="width: 30%; text-align: left; background: #eff6ff; font-weight: bold;">Nama / Name</td>
             <td style="text-align: left;">{{ $record->user?->name ?? '-' }}</td>
-            <td style="width: 15%; background: #f5f5f5; font-weight: bold;">Keterangan / Description</td>
+            <td style="width: 15%; background: #eff6ff; font-weight: bold;">Keterangan / Description</td>
             <td style="width: 15%; text-align: left;">{{ $record->keterangan ?? '-' }}</td>
         </tr>
         <tr>
-            <td style="background: #f5f5f5; font-weight: bold; text-align: left;">Dept.</td>
+            <td style="background: #eff6ff; font-weight: bold; text-align: left;">Dept.</td>
             <td style="text-align: left;">{{ $record->department?->name ?? '-' }}</td>
-            <td style="background: #f5f5f5; font-weight: bold;">Jumlah Lampiran / Total Attachment</td>
+            <td style="background: #eff6ff; font-weight: bold;">Jumlah Lampiran / Total Attachment</td>
             <td style="text-align: left;">{{ $record->jumlah_lampiran ?? '-' }}</td>
         </tr>
     </table>
@@ -292,15 +293,15 @@ table td {
     {{-- TOTAL & TERBILANG --}}
     <table style="margin-bottom: 6px;">
         <tr>
-            <td style="width: 25%; background: #f5f5f5; font-weight: bold;">Jumlah Total / Total Amount</td>
+            <td style="width: 25%; background: #eff6ff; font-weight: bold;">Jumlah Total / Total Amount</td>
             <td style="text-align: left; font-weight: bold;">IDR {{ number_format($record->total ?? 0, 0, ',', '.') }}</td>
         </tr>
         <tr>
-            <td style="background: #f5f5f5; font-weight: bold;">Terbilang / In Words</td>
+            <td style="background: #eff6ff; font-weight: bold;">Terbilang / In Words</td>
             <td style="text-align: left; font-style: italic;">{{ $record->terbilang ?? '-' }}</td>
         </tr>
         <tr>
-            <td style="background: #f5f5f5; font-weight: bold; vertical-align: top;">
+            <td style="background: #eff6ff; font-weight: bold; vertical-align: top;">
                 Catatan/Note<br>
                 <span style="font-weight: normal; font-size: 8px;">(Informasi Transfer Dana / Fund Transfer Information)</span>
             </td>
@@ -331,125 +332,7 @@ table td {
         ? $jabatanPemohon
         : $record->department?->nama_department;
 @endphp
-    <table class="signature-table">
-        <tr>
-
-            {{-- KOLOM 1: PEMOHON — selalu SUBMITTED --}}
-            <td>
-                Diajukan oleh / <em>Asked by</em>
-                <div class="signature-space">
-                    <div class="approval-stamp" style="border-color:#ff9100;color:#ff9100;">
-                        ✔ SUBMITTED
-                    </div>
-                </div>
-                <div class="signature-name">
-                    {{ $record->user?->name ?? '' }}<br>
-                    ({{ $labelPemohon ?? '' }})
-                </div>
-            </td>
-
-{{-- KOLOM 2: ATASAN --}}
-<td>
-    <div style="font-size:10px;">Diperiksa oleh /<br>Checked by :</div>
-    <div class="signature-space">
-        @include('pdf.partials.stamp', [
-            'isCancelled' => $record->isCancelled(),
-            'isChecked'   => (bool) $record->approved_by_manager,
-            // Pemeriksaan atasan tetap CHECKED, meskipun atasan tersebut juga
-            // Finance Manager yang memberi persetujuan akhir.
-            'isApproved'  => false,
-            'isRejected'  => $rejectorIsAtasan,
-        ])
-    </div>
-    @if($isCancelled)
-        <div class="signature-name">
-            {{ $record->cancelledBy?->name ?? '-' }}<br>
-            <span class="signature-title">
-                {{ $record->cancelled_at?->format('d F Y, H:i') }} WIB
-            </span>
-        </div>
-    @elseif($atasanPemohon)
-        <div class="signature-name">
-            {{ $atasanPemohon->name }}<br>
-            ({{ $atasanPemohon->jabatan ?? 'Manager' }})
-            @if($record->approved_by_manager && $record->approved_manager_at)
-                <br>
-                <span class="signature-title">
-                    {{ $record->approved_manager_at->format('d F Y, H:i') }} WIB
-                </span>
-            @endif
-        </div>
-    @else
-        <div class="signature-name">&nbsp;</div>
-    @endif
-</td>
-
-{{-- KOLOM 3: FINANCE MANAGER (approved_by) --}}
-<td>
-    Disetujui oleh / <em>Approved by</em>
-    <div class="signature-space">
-        @if($isCancelled)
-            <div class="approval-stamp" style="border-color:#6b7280;color:#6b7280;">
-                ✘ CANCELLED
-            </div>
-        @elseif($record->isApproved() && $record->approved_by)
-            <div class="approval-stamp" style="border-color:#16a34a;color:#16a34a;">
-                ✔ APPROVED
-            </div>
-        @elseif($rejectorIsLevel2)
-            <div class="approval-stamp" style="border-color:#dc2626;color:#dc2626;">
-                ✘ REJECTED
-            </div>
-        @else
-            <div class="approval-stamp" style="border-color:#d97706;color:#d97706;">
-                ⏳ PENDING
-            </div>
-        @endif
-    </div>
-
-    @if($isCancelled)
-        <div class="signature-name">&nbsp;
-            <div class="signature-title">Financial Manager</div>
-        </div>
-    @elseif($record->approvedBy && $record->isApproved())
-        <div class="signature-name">
-            {{ $record->approvedBy->name }}<br>
-            <div class="signature-title">
-                Finance Manager<br>
-                {{ $record->approved_at?->format('d F Y, H:i') }} WIB
-            </div>
-        </div>
-    @elseif($rejectorIsLevel2)
-        <div class="signature-name">
-            {{ $record->rejector?->name ?? '-' }}<br>
-            <div class="signature-title">
-                Finance Manager<br>
-                {{ $record->rejected_at?->format('d F Y, H:i') }} WIB
-            </div>
-        </div>
-    @else
-        <div class="signature-name">&nbsp;
-            <div class="signature-title">Financial Manager</div>
-        </div>
-    @endif
-</td>
-
-            {{-- KOLOM 4: VICE PRESIDENT --}}
-            <td>
-                Disetujui oleh / <em>Approved by</em><br><br>
-                <div class="signature-name">___________</div>
-                <div class="signature-title">Vice President</div>
-            </td>
-
-            {{-- KOLOM 5: PRESIDENT DIRECTOR --}}
-            <td>
-                Disetujui oleh / <em>Approved by</em><br><br>
-                <div class="signature-name">___________</div>
-                <div class="signature-title">President Director</div>
-            </td>
-
-        </tr>
-    </table>
+    @include('pdf.partials.document-audit')
 </div>
 
 </body>

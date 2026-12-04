@@ -32,7 +32,7 @@ class PortalNavigationTest extends TestCase
         $dashboard = $groups->flatMap(fn ($group) => $group['items'])->firstWhere('active', true);
         $this->assertSame(route('portal.dashboard'), $dashboard['url']);
 
-        $this->get('/portal')->assertOk()->assertSee(__('Semua menu'))->assertSee('My Profile')->assertDontSee('Activity Logs');
+        $this->get('/')->assertOk()->assertSee(__('Semua menu'))->assertSee('My Profile')->assertDontSee('Activity Logs');
     }
 
     public function test_superadmin_navigation_includes_reports_master_data_and_assets(): void
@@ -51,6 +51,8 @@ class PortalNavigationTest extends TestCase
         foreach (['HRIS', 'Master Data', 'Report', 'Account', 'IT & General Affairs'] as $group) {
             $this->assertContains(__($group), $groups->pluck('label')->all());
         }
-        $this->get('/portal')->assertOk()->assertSee('Asset Management')->assertSee('Activity Logs');
+        $this->get('/')->assertOk()->assertSee('Asset Management')->assertSee('Activity Logs')
+            ->assertDontSee('href="'.route('filament.admin.pages.dashboard').'"', false);
+        $this->get(route('filament.portal.pages.my-profile'))->assertOk()->assertDontSee('href="'.route('filament.admin.pages.dashboard').'"', false);
     }
 }

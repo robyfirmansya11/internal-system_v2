@@ -1,0 +1,19 @@
+/* Native selects: shared by workspace forms, table filters and portal pages. */
+html:not(.dark) select { color-scheme: light; }
+html.dark select { color-scheme: dark; }
+html:not(.dark) select option, html:not(.dark) select optgroup {
+    background-color: #ffffff; color: #101828;
+}
+html.dark select option, html.dark select optgroup {
+    background-color: #1d2939; color: #f2f4f7;
+}
+html.dark select option:disabled { color: #98a2b3; }
+html:not(.dark) select option:disabled { color: #667085; }
+html.dark .fi-panel-portal select,
+html.dark .fi-panel-portal .fi-select-input-btn {
+    background-color: #1d2939; color: #f2f4f7; border-color: #475467;
+}
+html.dark .fi-panel-portal .fi-select-input-dropdown,
+html.dark .fi-panel-portal .fi-dropdown-panel {
+    background-color: #1d2939; color: #f2f4f7; border-color: #475467;
+}

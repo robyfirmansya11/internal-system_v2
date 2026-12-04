@@ -1,14 +1,3 @@
-const themeButton = document.getElementById('theme-toggle');
-function setTheme(dark) {
-    document.documentElement.classList.toggle('dark', dark);
-    themeButton.setAttribute('aria-pressed', String(dark));
-}
-try { setTheme(localStorage.getItem('portal-theme') === 'dark'); } catch {}
-themeButton.addEventListener('click', () => {
-    const dark = !document.documentElement.classList.contains('dark');
-    setTheme(dark);
-    try { localStorage.setItem('portal-theme', dark ? 'dark' : 'light'); } catch {}
-});
 const menu = document.getElementById('menu-toggle');
 menu.addEventListener('click', () => {
     const open = document.body.classList.toggle('menu-open');

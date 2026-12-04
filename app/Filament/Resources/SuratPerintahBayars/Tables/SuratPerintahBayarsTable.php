@@ -76,6 +76,8 @@ class SuratPerintahBayarsTable
                 /**
                  * Status badge menggunakan nilai dari trait (kapital).
                  */
+                TextColumn::make('paid_at')->label('Paid at')->dateTime('d M Y H:i')->placeholder('Not paid')->toggleable(),
+                TextColumn::make('paidBy.name')->label('Paid by')->placeholder('—')->toggleable(),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
@@ -85,7 +87,7 @@ class SuratPerintahBayarsTable
                         'Approved' => 'success',
                         'Rejected' => 'danger',
                         'Cancelled' => 'gray',
-                        'Paid' => 'warning',
+                        'Paid' => 'success',
                         default => 'gray',
                     }),
 
@@ -95,6 +97,7 @@ class SuratPerintahBayarsTable
                 TextColumn::make('approval_level')
                     ->label('Stage')
                     ->formatStateUsing(fn ($state, $record) => match (true) {
+                        $record->isPaid() => 'Paid',
                         $record->isApproved() => 'Approved',
                         $record->isRejected() => 'Rejected',
                         $record->isWaitingAtasan() => 'Pending Manager Approval',
@@ -103,6 +106,7 @@ class SuratPerintahBayarsTable
                     })
                     ->badge()
                     ->color(fn ($state, $record) => match (true) {
+                        $record->isPaid() => 'success',
                         $record->isApproved() => 'success',
                         $record->isRejected() => 'danger',
                         $record->isWaitingAtasan() => 'warning',
@@ -120,7 +124,7 @@ class SuratPerintahBayarsTable
             ->actions([
 
                 /**
-                 * EDIT — hanya kalau masih Submitted & milik sendiri.
+                 * EDIT â€” hanya kalau masih Submitted & milik sendiri.
                  */
                 Action::make('edit')
                     ->icon('heroicon-o-pencil')
@@ -138,7 +142,7 @@ class SuratPerintahBayarsTable
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->requiresConfirmation()
-                    ->modalHeading('Approve — Manager')
+                    ->modalHeading('Approve â€” Manager')
                     ->modalDescription(__('Are you sure approve this request ?'))
                     ->visible(fn ($record) => auth()->user()->isSuperuser()
                         && $record->isWaitingAtasan()
@@ -159,7 +163,7 @@ class SuratPerintahBayarsTable
                         $record->refresh();
 
                         if ($record->isApproved()) {
-                            // Atasan sekaligus FM → langsung Approved
+                            // Atasan sekaligus FM â†’ langsung Approved
                             Notification::make()
                                 ->title(__('SPB Approved!'))
                                 ->success()
@@ -193,14 +197,14 @@ class SuratPerintahBayarsTable
 
                 /**
                  * APPROVE FINANCE MANAGER (level 2).
-                 * Jabatan harus 'Finance Manager' — level bisa Superuser atau Admin.
+                 * Jabatan harus 'Finance Manager' â€” level bisa Superuser atau Admin.
                  */
                 Action::make('approve_finance')
                     ->label('Approve (Finance)')
                     ->icon('heroicon-o-shield-check')
                     ->color('success')
                     ->requiresConfirmation()
-                    ->modalHeading('Approve — Finance Manager')
+                    ->modalHeading('Approve â€” Finance Manager')
                     ->visible(fn ($record) => auth()->user()->jabatan === SuratPerintahBayar::LEVEL2_JABATAN
                         && $record->isWaitingAdmin()
                         && $record->user_id !== auth()->id()
@@ -229,7 +233,7 @@ class SuratPerintahBayarsTable
                     }),
 
                 /**
-                 * REJECT — bisa dilakukan oleh siapapun yang punya hak approve
+                 * REJECT â€” bisa dilakukan oleh siapapun yang punya hak approve
                  * di level saat ini (via canBeApprovedBy dari trait).
                  */
                 Action::make('reject')
@@ -270,7 +274,7 @@ class SuratPerintahBayarsTable
                     }),
 
                 /**
-                 * DELETE — hanya kalau belum Approved & milik sendiri.
+                 * DELETE â€” hanya kalau belum Approved & milik sendiri.
                  */
                 Action::make('cancel')
                     ->label('Cancel')
@@ -303,7 +307,7 @@ class SuratPerintahBayarsTable
                     }),
 
                 /**
-                 * DETAIL — tampilkan informasi lengkap dalam modal.
+                 * DETAIL â€” tampilkan informasi lengkap dalam modal.
                  */
                 /* Action::make('detail')
                     ->label('Detail')
@@ -381,6 +385,10 @@ class SuratPerintahBayarsTable
                             ->openUrlInNewTab(),
                     ]), */
 
+                Action::make('payment_receipt')
+                    ->label('Payment receipt')->icon('heroicon-o-document-arrow-down')
+                    ->visible(fn ($record) => filled($record->payment_receipt))
+                    ->url(fn ($record) => route('spb.payment-receipt', $record))->openUrlInNewTab(),
                 Action::make('mark_paid')
                     ->label('Mark as PAID')
                     ->icon('heroicon-o-banknotes')
@@ -390,8 +398,13 @@ class SuratPerintahBayarsTable
                     ->modalDescription(__('Are you sure you want to mark this SPB as PAID? This action cannot be undone.'))
                     ->modalSubmitActionLabel('Yes, Mark as PAID')
                     ->visible(fn ($record) => $record->canBeMarkedAsPaid())
-                    ->action(function ($record) {
-                        $record->markAsPaid();
+                    ->schema([
+                        Forms\Components\FileUpload::make('payment_receipt')->label('Payment receipt (PDF / image)')
+                            ->required()->acceptedFileTypes(['application/pdf','image/jpeg','image/png'])
+                            ->maxSize(10240)->storeFiles(false),
+                    ])
+                    ->action(function ($record, array $data) {
+                        $record->markAsPaid($data['payment_receipt']);
 
                         Notification::make()
                             ->title('SPB Marked as PAID')
@@ -400,7 +413,7 @@ class SuratPerintahBayarsTable
                     }),
 
                 /**
-                 * PRINT PDF — buka PDF di tab baru.
+                 * PRINT PDF â€” buka PDF di tab baru.
                  */
                 Action::make('print')
                     ->label('Print PDF')

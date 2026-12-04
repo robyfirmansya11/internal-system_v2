@@ -46,6 +46,9 @@ class FormCutiForm
                 Forms\Components\TextInput::make('sisa_cuti')
                     ->label('Leave Balance')
                     ->readOnly()
+                    ->hint(fn () => __('Auto-filled'))
+                    ->hintIcon('heroicon-o-bolt')
+                    ->hintColor('info')
                     ->suffix('days')
                     ->dehydrated(false)
                     ->live()
@@ -84,6 +87,9 @@ class FormCutiForm
                     ->label('Leave Duration')
                     ->numeric()
                     ->readOnly()
+                    ->hint(fn () => __('Auto-filled'))
+                    ->hintIcon('heroicon-o-bolt')
+                    ->hintColor('info')
                     ->dehydrated(true)
                     ->required(),
 

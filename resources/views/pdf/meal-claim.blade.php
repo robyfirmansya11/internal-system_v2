@@ -13,8 +13,8 @@
         .meta { width: 100%; margin-bottom: 8px; }
         .meta td { border: 0; padding: 0; }
         table { width: 100%; border-collapse: collapse; }
-        th, td { border: 1px solid #9ca3af; padding: 6px 7px; vertical-align: middle; }
-        th { background: #e9eef5; font-weight: bold; text-align: center; }
+        th, td { border: 1px solid #d0d5dd; padding: 6px 7px; vertical-align: middle; }
+        th { background: #eff6ff; font-weight: bold; text-align: center; }
         .label { background: #f8fafc; font-weight: bold; width: 20%; }
         .amount { text-align: right; white-space: nowrap; }
         .center { text-align: center; }
@@ -30,6 +30,7 @@
         .rejected { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
         .footer { color: #6b7280; font-size: 7.5px; text-align: center; margin-top: 12px; }
     </style>
+@include('pdf.partials.corporate-style')
 </head>
 <body>
     @php
@@ -128,56 +129,7 @@
     </table>
 
     <div class="section-title">CLAIM PROCESS</div>
-    <table class="signatures">
-        <tr>
-            <td>
-                <div>Submitted by</div>
-                <div class="signature-space"><div class="stamp" style="color:#b45309; border-color:#b45309;">SUBMITTED</div></div>
-                <div class="signature-name">{{ $record->user?->name ?? '-' }}</div>
-                <div class="signature-role">{{ $submittedDepartment ?: '-' }}</div>
-                <div class="signature-date">{{ $record->created_at?->format('d M Y, H:i') }} WIB</div>
-            </td>
-            <td>
-                <div>Verified by</div>
-                <div class="signature-space">
-                    @if($record->verified_at)
-                        <div class="stamp" style="color:#2563eb; border-color:#2563eb;">VERIFIED</div>
-                    @else
-                        <div class="stamp" style="color:{{ $statusColor }}; border-color:{{ $statusColor }};">{{ $statusLabel }}</div>
-                    @endif
-                </div>
-                <div class="signature-name">{{ $record->verifier?->name ?? '-' }}</div>
-                <div class="signature-role">HRD / Finance Operations</div>
-                @if($record->verified_at)<div class="signature-date">{{ $record->verified_at->format('d M Y, H:i') }} WIB</div>@endif
-            </td>
-            <td>
-                <div>Approved by</div>
-                <div class="signature-space">
-                    @if($record->approved_at)
-                        <div class="stamp" style="color:#16a34a; border-color:#16a34a;">APPROVED</div>
-                    @else
-                        <div class="stamp" style="color:{{ $statusColor }}; border-color:{{ $statusColor }};">{{ $statusLabel }}</div>
-                    @endif
-                </div>
-                <div class="signature-name">{{ $record->approver?->name ?? '-' }}</div>
-                <div class="signature-role">Finance Manager</div>
-                @if($record->approved_at)<div class="signature-date">{{ $record->approved_at->format('d M Y, H:i') }} WIB</div>@endif
-            </td>
-            <td>
-                <div>Paid by</div>
-                <div class="signature-space">
-                    @if($record->paid_at)
-                        <div class="stamp" style="color:#15803d; border-color:#15803d;">PAID</div>
-                    @else
-                        <div class="stamp" style="color:{{ $statusColor }}; border-color:{{ $statusColor }};">{{ $statusLabel }}</div>
-                    @endif
-                </div>
-                <div class="signature-name">{{ $record->payer?->name ?? '-' }}</div>
-                <div class="signature-role">Finance, Accounting &amp; Tax Department</div>
-                @if($record->paid_at)<div class="signature-date">{{ $record->paid_at->format('d M Y, H:i') }} WIB</div>@endif
-            </td>
-        </tr>
-    </table>
+    @include('pdf.partials.document-audit')
 
     <div class="status {{ $isRejected ? 'rejected' : '' }}">CURRENT STATUS: {{ strtoupper($record->status) }}</div>
     <div class="footer">Internal System - Generated on {{ now()->format('d M Y, H:i') }} WIB</div>

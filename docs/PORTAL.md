@@ -4,7 +4,9 @@
 
 Pemilih bahasa tersedia pada login/register, dashboard, dan topbar panel
 portal maupun admin. Pilih **English**, **Indonesia**, atau **中文（简体）**,
-lalu tekan **Apply / Terapkan / 应用**. Default mengikuti `APP_LOCALE`.
+dan bahasa langsung diterapkan saat pilihan berubah. Tombol
+**Apply / Terapkan / 应用** hanya muncul jika JavaScript dinonaktifkan.
+Default mengikuti `APP_LOCALE`.
 Preferensi disimpan di session dan cookie terenkripsi selama satu tahun,
 termasuk setelah logout. Tidak diperlukan migrasi database.
 
@@ -21,8 +23,8 @@ menambahkan label baru.
 Companies, dan redirect lokal. `CompanyPanelParityTest` memastikan data
 aktif/terhapus pada kedua panel tetap identik dengan filter yang sama.
 
-Buka `/portal` atau tombol **Tampilan Portal** pada dashboard Filament.
-Pengguna yang belum login diarahkan ke `/portal/login`; URL tujuan disimpan
+Buka `/` atau tombol **Tampilan Portal** pada dashboard Filament.
+Pengguna yang belum login diarahkan ke `/login`; URL tujuan disimpan
 di session. Hak akses panel dan modul mengikuti akun Filament yang sama.
 
 Portal menggunakan Blade dan aset CSS/JavaScript terpisah, terinspirasi
@@ -32,7 +34,7 @@ TailAdmin Pro. Tidak membutuhkan perubahan database.
 Dashboard menampilkan jumlah dan delapan pengajuan terakhir milik pengguna
 untuk modul approval yang dapat diaksesnya. Status menunggu dihitung dari
 `Submitted`, sesuai service dashboard yang sudah ada. Cakupan seluruh periode.
-Menu layanan dan tautan tabel membuka area `/portal/workspace`. Seluruh
+Menu layanan dan tautan tabel membuka area `/workspace`. Seluruh
 resource dan halaman memakai kembali komponen dan aturan bisnis Filament
 dengan tema portal tersendiri. Filament lama tetap tersedia di `/admin`.
 
@@ -43,7 +45,7 @@ yang membaca navigation builder panel portal Filament, bukan daftar modul
 approval. Label, ikon, urutan, grup, badge, child items, visibility dan policy
 tetap mengikuti konfigurasi Filament. Menu baru yang didaftarkan ke navigasi
 Filament otomatis tersedia untuk akun yang berhak. Dashboard diarahkan ke
-`/portal`; menu fitur lainnya memakai URL `/portal/workspace/...`.
+`/`; menu fitur lainnya memakai URL `/workspace/...`.
 
 Grup sidebar dapat dibuka-tutup. Pencarian direktori mencocokkan nama menu
 dan grup. Ringkasan angka tetap khusus pengajuan pribadi, terpisah dari
@@ -80,7 +82,7 @@ Tampilan visual perlu dicek di browser.
 
 ## Login dan pendaftaran
 
-`/portal/login` dan `/portal/register` menggunakan tampilan dua kolom bergaya
+`/login` dan `/register` menggunakan tampilan dua kolom bergaya
 TailAdmin dengan mode gelap, formulir responsif, dan tombol visibilitas sandi.
 Login menggunakan guard web yang sama dengan Filament, mendukung remember-me,
 dan meregenerasi sesi. Logout menggunakan POST dengan CSRF dan menghapus sesi.
@@ -100,3 +102,18 @@ Login Filament tetap tersedia di `/admin/login`.
 
 Tes autentikasi: `php vendor/phpunit/phpunit/phpunit --filter PortalAuthTest`.
 Tes database memakai transaksi rollback pada `insys_db_testing`.
+
+Legacy `/portal` URLs redirect to `/`, preserving the path and query string. The Filament administration panel remains at `/admin`.
+
+## Dashboard operasional
+
+Dashboard `/` menyediakan rekap absensi hari ini, daftar belum check-in,
+dan grafik 14 hari untuk HRD dan Superadmin, mengikuti `canView()` widget Filament.
+Kedua tampilan memakai `AttendanceDashboardService` yang sama. Ringkasan approval,
+antrean persetujuan, aktivitas terbaru, dan distribusi status bulanan memakai
+`ApprovalDashboardService`; cakupan datanya mengikuti dashboard Filament.
+Aksi cepat mengikuti izin pembuatan resource dan seluruh tautan membuka TailAdmin.
+Ringkasan diperbarui setiap 60 detik ketika tab aktif, atau melalui tombol Perbarui.
+Kegagalan jaringan mempertahankan data terakhir; waktu pembaruan tertera di atas.
+
+TailAdmin is the primary interface at `/`; sign-in is `/login`, registration is `/register`, and resource pages use `/workspace/...`. Legacy `/portal/...` and `/tailadmin/...` URLs redirect to the root routes. Previously issued signed email approval links are validated at their original path. Filament remains available at `/admin` via direct access, with no switch links in the primary UI.

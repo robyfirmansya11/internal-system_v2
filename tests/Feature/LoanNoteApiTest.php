@@ -64,7 +64,7 @@ class LoanNoteApiTest extends TestCase
             $this->postJson('/api/v1/loan-notes',$this->payload())->assertCreated()
                 ->assertJsonPath('data.approval_level',$level)->assertJsonPath('data.status',$level===3?'Approved':'Pending Approval');
         }
-        $this->assertDatabaseCount('notifications',4);
+        $this->assertSame(4, \Illuminate\Support\Facades\DB::table('notifications')->where('type', '!=', \App\Notifications\SubmissionInboxNotification::class)->count());
     }
     public function test_upload_edit_and_cancel_preserve_history(): void {
         Sanctum::actingAs($this->applicant());

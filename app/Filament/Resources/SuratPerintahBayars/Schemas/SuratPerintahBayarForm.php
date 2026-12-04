@@ -73,8 +73,9 @@ class SuratPerintahBayarForm
                     ->label('VAT (11%)')
                     ->numeric()
                     ->readOnly()
-                    ->hint('Auto')
-                    ->hintColor('success')
+                    ->hint(fn () => __('Auto-filled'))
+                    ->hintIcon('heroicon-o-bolt')
+                    ->hintColor('info')
                     ->helperText(__('Auto-calculated: 11% VAT')),
 
                 TextInput::make('pph')
@@ -100,8 +101,9 @@ class SuratPerintahBayarForm
                     ->label('Amount Billed')
                     ->numeric()
                     ->readOnly()
-                    ->hint('Auto')
-                    ->hintColor('success')
+                    ->hint(fn () => __('Auto-filled'))
+                    ->hintIcon('heroicon-o-bolt')
+                    ->hintColor('info')
                     ->helperText(__('Auto-calculated from all fields above')),
 
                 /*
@@ -113,8 +115,9 @@ class SuratPerintahBayarForm
                 TextInput::make('terbilang')
                     ->label('In Words')
                     ->readOnly()
-                    ->hint('Auto')
-                    ->hintColor('success')
+                    ->hint(fn () => __('Auto-filled'))
+                    ->hintIcon('heroicon-o-bolt')
+                    ->hintColor('info')
                     ->maxLength(255),
 
                 TextInput::make('pembayaran_tahap')

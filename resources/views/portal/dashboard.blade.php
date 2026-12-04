@@ -1,11 +1,17 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
+<script src="{{ asset('js/portal-theme.js') }}?v={{ filemtime(public_path('js/portal-theme.js')) }}"></script>
+
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Portal · Internal System</title>
     <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
-    <script src="{{ asset('js/portal.js') }}" defer></script>
+    <link rel="stylesheet" href="{{ asset('css/portal-shell.css') }}?v={{ filemtime(public_path('css/portal-shell.css')) }}">
+    <script src="{{ asset('js/portal.js') }}?v={{ filemtime(public_path('js/portal.js')) }}" defer></script>
+<script src="{{ asset('js/portal-account.js') }}?v={{ filemtime(public_path('js/portal-account.js')) }}" defer></script>
+<link rel="stylesheet" href="{{ asset('css/portal-dashboard.css') }}?v={{ filemtime(public_path('css/portal-dashboard.css')) }}">
+<script src="{{ asset('js/portal-dashboard.js') }}?v={{ filemtime(public_path('js/portal-dashboard.js')) }}" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">{{ __('Lewati navigasi') }}</a>
@@ -19,18 +25,17 @@
             </details>
         @endforeach
     </nav>
-    <div class="sidebar-bottom"><strong>{{ __('Satu akun, dua tampilan.') }}</strong><p>{{ __('Kelola aktivitas Anda melalui menu portal. Panel lama juga tetap tersedia.') }}</p><a class="button secondary" href="{{ route('filament.admin.pages.dashboard') }}">{{ __('Buka Filament') }}</a><form method="POST" action="{{ route('portal.logout') }}" style="margin-top:12px">@csrf<button class="button secondary" type="submit">{{ __('Keluar') }}</button></form></div>
+    <div class="sidebar-bottom"><form method="POST" action="{{ route('portal.logout') }}">@csrf<button class="button secondary" type="submit">{{ __('Keluar') }}</button></form></div>
 </aside>
 <div class="workspace">
-    <header class="topbar">
-        @include('portal.partials.language-switcher')
-        <button class="icon-button menu-toggle" id="menu-toggle" aria-label="{{ __('Buka navigasi') }}" aria-controls="sidebar" aria-expanded="false">☰</button>
-        <span class="breadcrumb">{{ __('Workspace') }} <span>/</span> <strong>{{ __('Dashboard') }}</strong></span>
-        <div class="account"><button class="icon-button" id="theme-toggle" aria-label="{{ __('Ganti tema') }}" aria-pressed="false">◐</button><span class="avatar">{{ mb_substr($user->name, 0, 1) }}</span><div><strong>{{ $user->name }}</strong><small>{{ __($user->level?->label()) }}</small></div></div>
-    </header>
+    @include('portal.partials.header', ['workspace' => false])
     <main id="main">
+        @if(session('approval_success'))<p class="card services" role="status">{{ session('approval_success') }}</p>@endif
         <div class="page-heading"><div><p class="eyebrow">{{ __('EMPLOYEE PORTAL') }}</p><h1>{{ __('Dashboard') }}</h1><p>{{ __('Selamat datang, :name. Berikut ringkasan pengajuan Anda.', ['name' => $user->name]) }}</p></div><span class="date">{{ now()->translatedFormat('d F Y') }}</span></div>
-        <section class="stats" aria-label="{{ __('Ringkasan pengajuan pribadi') }}">
+        @isset($dashboard)
+            @include('portal.partials.dashboard-overview')
+        @endisset
+        <section id="personal-request-stats" class="stats" aria-label="{{ __('Ringkasan pengajuan pribadi') }}">
             @foreach($stats as $label => $value)
                 <article class="card stat"><span class="stat-symbol" aria-hidden="true">@svg(['heroicon-o-document-text', 'heroicon-o-clock', 'heroicon-o-check-circle', 'heroicon-o-x-circle'][$loop->index], 'icon')</span><p>{{ __($label) }}</p><strong>{{ number_format($value) }}</strong><small>{{ __('Seluruh periode') }}</small></article>
             @endforeach
@@ -50,7 +55,7 @@
             <tr><td colspan="5" class="empty"><strong>{{ __('Belum ada pengajuan') }}</strong><p>{{ __('Mulai melalui salah satu layanan karyawan di atas.') }}</p></td></tr>
         @endforelse
         </tbody></table></div></section>
-        <footer>Internal System <span>{{ __('Portal karyawan · Tampilan alternatif') }}</span></footer>
+        <footer>Internal System <span>{{ __('EMPLOYEE PORTAL') }}</span></footer>
     </main>
 </div>
 </body>

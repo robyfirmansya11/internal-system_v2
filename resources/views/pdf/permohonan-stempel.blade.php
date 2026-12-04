@@ -58,7 +58,7 @@
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 28px;
-            border: 1px solid #ccc;
+            border: 1px solid #d0d5dd;
         }
 
         .info-table td {
@@ -74,7 +74,7 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
             color: #555;
-            background-color: #f5f5f5;
+            background-color: #eff6ff;
             width: 140px;
             white-space: nowrap;
         }
@@ -133,7 +133,7 @@
         }
 
         .sig-block {
-            border: 1px solid #ccc;
+            border: 1px solid #d0d5dd;
             border-radius: 6px;
             overflow: hidden;
         }
@@ -145,7 +145,7 @@
             letter-spacing: 1.5px;
             text-transform: uppercase;
             color: #666;
-            background: #f5f5f5;
+            background: #eff6ff;
             padding: 8px 14px;
             border-bottom: 1px solid #ddd;
             text-align: center;
@@ -184,7 +184,7 @@
 
 
         .sig-name-area {
-            border-top: 1px solid #ccc;
+            border-top: 1px solid #d0d5dd;
             padding-top: 8px;
             margin-top: 4px;
         }
@@ -226,6 +226,7 @@
         .status-rejected { color: #991b1b; }
         .status-pending  { color: #92400e; }
     </style>
+@include('pdf.partials.corporate-style')
 </head>
 <body>
 
@@ -286,61 +287,7 @@
             ? $jabatanPemohon
             : $record->department?->nama_department;
     @endphp
-    <table class="sig-table">
-        <tr>
-
-            {{-- Diajukan --}}
-            <td>
-                <div class="sig-block">
-                    <div class="sig-block-header">Diajukan oleh</div>
-                    <div class="sig-block-body">
-                        <div><span class="stamp stamp-submitted">SUBMITTED</span></div>
-                        <div class="sig-name-area">
-                            <div class="sig-name">{{ $record->user->name }}</div>
-                            <div class="sig-dept">{{ $labelPemohon ?? '-' }}</div>
-                        </div>
-                    </div>
-                </div>
-            </td>
-
-       {{-- Diperiksa --}}
-<td>
-    <div class="sig-block">
-        <div class="sig-block-header">Diperiksa oleh</div>
-        <div class="sig-block-body">
-
-            @if($record->isCancelled())
-                <div><span class="stamp stamp-cancelled">CANCELLED</span></div>
-            @elseif($record->isApproved())
-                <div><span class="stamp stamp-approved">APPROVED</span></div>
-            @elseif($record->isRejected())
-                <div><span class="stamp stamp-rejected">REJECTED</span></div>
-            @else
-                <div><span class="stamp stamp-pending">PENDING</span></div>
-            @endif
-
-            <div class="sig-name-area">
-                @if($record->isCancelled())
-                    <div class="sig-name">{{ $record->cancelledBy?->name ?? '-' }}</div>
-                    <div class="sig-dept">{{ $record->cancelled_at?->format('d F Y, H:i') }} WIB</div>
-                @elseif($record->approved_by)
-                    <div class="sig-name">{{ $record->approver->name }}</div>
-                    <div class="sig-dept">{{ $record->approver?->jabatan ?? '-' }}</div>
-                @elseif($record->isRejected())
-                    <div class="sig-name">{{ $record->rejector?->name ?? '-' }}</div>
-                    <div class="sig-dept">{{ $record->rejected_at?->format('d F Y, H:i') }} WIB</div>
-                @else
-                    <div class="sig-name">&nbsp;</div>
-                    <div class="sig-dept">&nbsp;</div>
-                @endif
-            </div>
-
-        </div>
-    </div>
-</td>
-
-        </tr>
-    </table>
+    @include('pdf.partials.document-audit')
 
  {{-- ═══ FOOTER ═══ --}}
 <div class="doc-footer">

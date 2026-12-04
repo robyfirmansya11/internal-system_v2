@@ -50,10 +50,10 @@ class SuratPerintahBayarResource extends Resource
     /**
      * Query utama dengan eager loading dan filter berdasarkan role.
      *
-     * - User      → hanya miliknya sendiri
-     * - Superuser → hanya bawahan langsung (via atasan_id)
-     *   Kalau juga Finance Manager → tambah lihat level 2
-     * - Admin & Superadmin → semua data
+     * - User      â†’ hanya miliknya sendiri
+     * - Superuser â†’ hanya bawahan langsung (via atasan_id)
+     *   Kalau juga Finance Manager â†’ tambah lihat level 2
+     * - Admin & Superadmin â†’ semua data
      */
     public static function getEloquentQuery(): Builder
     {
@@ -62,26 +62,15 @@ class SuratPerintahBayarResource extends Resource
         $query = parent::getEloquentQuery()
             ->with(['user', 'department', 'company']);
 
-        // Cek apakah department user adalah FAT
-        $userDepartment = $user->departments->first()?->nama_department;
+        $userIsFat = $user->isFinanceAccountingTaxMember();
 
-        $fatNames = [
-            'FAT',
-            'Finance, Accounting dan Tax',
-            'Finance, Accounting & Tax',
-            'Finance Accounting Tax',
-            'FAT Department',
-        ];
-
-        $userIsFat = in_array($userDepartment, $fatNames, true);
-
-        // Department FAT, Superuser, Admin, Superadmin → lihat SEMUA data
+        // Department FAT, Superuser, Admin, Superadmin â†’ lihat SEMUA data
         // (semua status: Submitted, Pending, Approved, Paid, Rejected, Cancelled)
         if ($userIsFat || $user->isSuperuser() || $user->isAdmin() || $user->isSuperadmin()) {
             return $query;
         }
 
-        // User biasa (bukan FAT) — hanya lihat miliknya sendiri
+        // User biasa (bukan FAT) â€” hanya lihat miliknya sendiri
         return $query->where('user_id', $user->id);
     }
     /*

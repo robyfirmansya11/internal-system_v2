@@ -46,7 +46,10 @@ class KasbonForm
                 TextInput::make('terbilang')
                     ->label('Amount in Words')
                     ->required()
-                    ->readOnly(),
+                    ->readOnly()
+                    ->hint(fn () => __('Auto-filled'))
+                    ->hintIcon('heroicon-o-bolt')
+                    ->hintColor('info'),
 
                 Textarea::make('keterangan')
                     ->label('Description')

@@ -46,12 +46,13 @@ class PortalController extends Controller
 
         return view('portal.dashboard', [
             'user' => $request->user(), 'modules' => $modules,
+            'dashboard' => app(\App\Services\PortalDashboardService::class)->data($request->user(), $panel),
             'navigationGroups' => $navigationGroups,
             'navigationLinks' => $navigation->links($navigationGroups),
             'recent' => $recent->sortByDesc('updated_at')->take(8),
             'stats' => [
                 'Total pengajuan' => $totals->sum(),
-                'Menunggu persetujuan' => $totals['Submitted'] ?? 0,
+                'Menunggu persetujuan' => ($totals['Submitted'] ?? 0) + ($totals['Pending Approval'] ?? 0),
                 'Disetujui' => $totals['Approved'] ?? 0,
                 'Ditolak' => $totals['Rejected'] ?? 0,
             ],

@@ -59,6 +59,7 @@ class MyProfile extends Page implements Forms\Contracts\HasForms
             'profile',
             'finance',
             'document',
+            'departments',
         ]);
 
         $this->form->fill([
@@ -532,6 +533,7 @@ class MyProfile extends Page implements Forms\Contracts\HasForms
         }
 
         $this->data['password'] = null;
+        $this->user->refresh()->load(['profile', 'finance', 'document', 'departments']);
 
         Notification::make()
             ->title(__('Profile updated successfully'))

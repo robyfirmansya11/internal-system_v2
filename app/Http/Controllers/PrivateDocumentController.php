@@ -60,6 +60,24 @@ class PrivateDocumentController extends Controller
         return $this->download($item->receipt_path, 'meal-claims/receipts/');
     }
 
+    public function registeredLetterAttachment(\App\Models\RegisterSurat $letter)
+    {
+        $viewer = auth()->user();
+        abort_unless($viewer && $viewer->canAccessPanel(\Filament\Facades\Filament::getPanel('portal'))
+            && \App\Filament\Resources\RegisterSurats\RegisterSuratResource::canView($letter), 403);
+        $path = $letter->lampiran_surat;
+        abort_unless($path && str_starts_with($path, 'register-surat/')
+            && ! str_contains($path, '\\') && ! in_array('..', explode('/', $path), true), 404);
+        $disk = Storage::disk('public');
+        abort_unless($disk->exists($path), 404);
+        $mime = $disk->mimeType($path);
+        $headers = ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'];
+        if (! in_array($mime, ['application/pdf', 'image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) {
+            return $disk->download($path, null, $headers);
+        }
+        return $disk->response($path, null, $headers);
+    }
+
     private function download(?string $path, string $prefix)
     {
         abort_unless($path && str_starts_with($path, $prefix) && Storage::disk('private')->exists($path), 404);

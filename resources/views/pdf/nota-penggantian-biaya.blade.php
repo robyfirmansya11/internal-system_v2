@@ -12,7 +12,7 @@
         .topline { width: 100%; margin-bottom: 8px; font-size: 11px; }
         table { width: 100%; border-collapse: collapse; }
         th, td { border: 1px solid #6b7280; padding: 7px 8px; vertical-align: middle; }
-        th { background: #eef1f5; text-align: center; font-weight: bold; }
+        th { background: #eff6ff; text-align: center; font-weight: bold; }
         .description { height: 28px; vertical-align: top; white-space: pre-line; }
         .amount { text-align: right; font-weight: bold; }
         .total-label { text-align: right; background: #f8fafc; font-weight: bold; }
@@ -28,6 +28,7 @@
         .notice { margin-top: 10px; padding: 7px; border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; text-align: center; }
         .footer { margin-top: 10px; color: #6b7280; text-align: center; font-size: 8px; }
     </style>
+@include('pdf.partials.corporate-style')
 </head>
 <body>
     @php
@@ -91,47 +92,7 @@
         </tr>
     </table>
 
-    <table class="signatures">
-        <tr>
-            <td>
-                <div>Diajukan oleh /<br><em>Submitted by</em></div>
-                <div class="signature-space"><div class="stamp" style="color:#b45309; border-color:#b45309;">SUBMITTED</div></div>
-                <div class="name">{{ $record->user?->name }}</div>
-                <div class="role">{{ $submittedRole }}</div>
-            </td>
-            <td>
-                <div>Diperiksa oleh /<br><em>Checked by</em></div>
-                <div class="signature-space">
-                    @if($record->isRejected() && ! $managerApproved)
-                        <div class="stamp" style="color:#dc2626; border-color:#dc2626;">REJECTED</div>
-                    @elseif($managerApproved || ($financeApproved && $record->user?->jabatan === 'Manager'))
-                        <div class="stamp" style="color:#2563eb; border-color:#2563eb;">CHECKED</div>
-                    @elseif($record->isCancelled())
-                        <div class="stamp" style="color:#6b7280; border-color:#6b7280;">CANCELLED</div>
-                    @else
-                        <div class="stamp" style="color:#d97706; border-color:#d97706;">PENDING</div>
-                    @endif
-                </div>
-                <div class="name">{{ $record->approverManager?->name ?? $atasan?->name }}</div>
-                <div class="role">{{ $record->approverManager?->jabatan ?? $atasan?->jabatan ?? 'Manager' }}</div>
-                @if($record->approved_manager_at)<div class="date">{{ $record->approved_manager_at->format('d F Y, H:i') }} WIB</div>@endif
-            </td>
-            <td>
-                <div>Disetujui oleh /<br><em>Approved by</em></div>
-                <div class="signature-space">
-                    @if($financeApproved)<div class="stamp" style="color:#16a34a; border-color:#16a34a;">APPROVED</div>
-                    @elseif($record->isRejected())<div class="stamp" style="color:#dc2626; border-color:#dc2626;">REJECTED</div>
-                    @elseif($record->isCancelled())<div class="stamp" style="color:#6b7280; border-color:#6b7280;">CANCELLED</div>
-                    @else<div class="stamp" style="color:#d97706; border-color:#d97706;">PENDING</div>@endif
-                </div>
-                <div class="name">{{ $record->approver?->name }}</div>
-                <div class="role">Finance Manager</div>
-                @if($record->approved_at)<div class="date">{{ $record->approved_at->format('d F Y, H:i') }} WIB</div>@endif
-            </td>
-            <td><div>Disetujui oleh /<br><em>Approved by</em></div><div class="signature-space"></div><div class="name">&nbsp;</div><div class="role">Vice President</div></td>
-            <td><div>Disetujui oleh /<br><em>Approved by</em></div><div class="signature-space"></div><div class="name">&nbsp;</div><div class="role">President Director</div></td>
-        </tr>
-    </table>
+    @include('pdf.partials.document-audit')
 
     @if($record->isRejected())
         <div class="notice">REJECTED by {{ $record->rejector?->name }} - {{ $record->rejected_note }}</div>

@@ -145,6 +145,10 @@ class FormCuti extends Model
 
     public function approveByAdmin(User $approver): bool
     {
+        if ($this->created_at && now()->greaterThanOrEqualTo($this->created_at->copy()->addHours(24))) {
+            return false;
+        }
+
         if ($this->approval_level !== self::APPROVAL_LEVEL_HRD) {
             return false;
         }
@@ -179,6 +183,10 @@ class FormCuti extends Model
 
     public function approveByAtasan(User $approver): bool
     {
+        if ($this->created_at && now()->greaterThanOrEqualTo($this->created_at->copy()->addHours(24))) {
+            return false;
+        }
+
         if ($this->approval_level !== 1) {
             return false;
         }
@@ -271,6 +279,10 @@ class FormCuti extends Model
 
     public function approveByFinanceManager(User $approver): bool
     {
+        if ($this->created_at && now()->greaterThanOrEqualTo($this->created_at->copy()->addHours(24))) {
+            return false;
+        }
+
         if ($this->approval_level !== self::APPROVAL_LEVEL_FINANCE_MANAGER) {
             return false;
         }
@@ -308,6 +320,10 @@ class FormCuti extends Model
 
     public function canBeApprovedBy(User $approver): bool
     {
+        if ($this->created_at && now()->greaterThanOrEqualTo($this->created_at->copy()->addHours(24))) {
+            return false;
+        }
+
         if ($this->isRejected() || $this->isApproved() || $this->isCancelled()) {
             return false;
         }

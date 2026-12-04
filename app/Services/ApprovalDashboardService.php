@@ -118,6 +118,10 @@ class ApprovalDashboardService
 
     protected static function urlFor(string $routeName): string
     {
+        if (\Filament\Facades\Filament::getCurrentPanel()?->getId() === 'portal') {
+            $routeName = str_replace('filament.admin.', 'filament.portal.', $routeName);
+        }
+
         return Route::has($routeName) ? route($routeName) : '#';
     }
 
@@ -125,13 +129,20 @@ class ApprovalDashboardService
      * Jumlah item yang menunggu approval dari user yang sedang login,
      * per modul. Memakai scopeWaitingApprovalFrom() dari HasApprovalWorkflow.
      */
-    public static function pendingCounts(User $user): Collection
+    protected static function pendingQuery(string $model, User $user, bool $personal)
     {
-        return collect(static::modules())->map(function ($module) use ($user) {
+        return $personal
+            ? $model::query()->where('user_id', $user->id)->whereIn('status', ['Submitted', 'Pending Approval'])
+            : $model::waitingApprovalFrom($user);
+    }
+
+    public static function pendingCounts(User $user, bool $personal = false): Collection
+    {
+        return collect(static::modules())->map(function ($module) use ($user, $personal) {
             /** @var class-string $model */
             $model = $module['model'];
 
-            $count = $model::waitingApprovalFrom($user)->count();
+            $count = static::pendingQuery($model, $user, $personal)->count();
 
             return array_merge($module, [
                 'count' => $count,
@@ -144,7 +155,7 @@ class ApprovalDashboardService
      * Daftar item (gabungan semua modul) yang menunggu approval dari user
      * yang sedang login, diurutkan dari yang paling lama menunggu.
      */
-    public static function pendingItems(User $user, int $limit = 8): Collection
+    public static function pendingItems(User $user, int $limit = 8, bool $personal = false): Collection
     {
         $items = collect();
 
@@ -152,7 +163,7 @@ class ApprovalDashboardService
             /** @var class-string $model */
             $model = $module['model'];
 
-            $records = $model::waitingApprovalFrom($user)
+            $records = static::pendingQuery($model, $user, $personal)
                 ->with('user')
                 ->latest('created_at')
                 ->limit($limit)

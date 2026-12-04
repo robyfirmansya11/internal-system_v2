@@ -247,6 +247,7 @@
     letter-spacing: 0.5px;
   }
 </style>
+@include('pdf.partials.corporate-style')
 </head>
 <body>
 

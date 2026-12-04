@@ -69,7 +69,7 @@ class TravelReimbursementApiTest extends TestCase
             Sanctum::actingAs($user);$this->postJson('/api/v1/travel-reimbursements',$this->payload())->assertCreated()
                 ->assertJsonPath('data.approval_level',$level)->assertJsonPath('data.status',$level===3?'Approved':'Pending Approval');
         }
-        $this->assertSame(2,$finance->notifications()->count());
+        $this->assertSame(2,$finance->notifications()->where('type', '!=', \App\Notifications\SubmissionInboxNotification::class)->count());
     }
     public function test_one_to_five_details_and_update_replaces_without_duplicates():void {
         Sanctum::actingAs($this->applicant());$data=$this->payload();$data['details']=array_fill(0,5,$this->detail());

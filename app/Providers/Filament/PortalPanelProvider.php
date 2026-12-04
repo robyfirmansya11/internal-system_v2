@@ -24,7 +24,7 @@ class PortalPanelProvider extends PanelProvider
     {
         return $panel
             ->id('portal')
-            ->path('portal/workspace')
+            ->path('workspace')
             ->authGuard('web')
             ->login(fn () => redirect()->route('portal.login'))
             ->brandName('Internal System')
@@ -33,6 +33,7 @@ class PortalPanelProvider extends PanelProvider
             ->homeUrl(fn () => route('portal.dashboard'))
             ->colors(['primary' => Color::hex('#465fff')])
             ->sidebarWidth('270px')
+            ->globalSearch(position: \Filament\Enums\GlobalSearchPosition::Sidebar)
             ->maxContentWidth(Width::Full)
             ->viteTheme('resources/css/filament/portal/theme.css')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
@@ -50,7 +51,7 @@ class PortalPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([Authenticate::class])
-            ->renderHook(PanelsRenderHook::TOPBAR_START, fn () => view('portal.partials.workspace-topbar'))
+            ->topbarLivewireComponent(\App\Livewire\PortalTopbar::class)
             ->renderHook(PanelsRenderHook::FOOTER, fn () => view('portal.partials.workspace-footer'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('portal.partials.workspace-scripts'));
     }

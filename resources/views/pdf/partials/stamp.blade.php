@@ -10,16 +10,16 @@
 @php
     $color = match(true) {
         $isCancelled => '#6b7280',
-        $isApproved  => '#16a34a',
         $isRejected  => '#dc2626',
+        $isApproved  => '#16a34a',
         $isChecked   => '#2563eb',
         default      => '#d97706',
     };
 
     $text = match(true) {
         $isCancelled => '✘ CANCELLED',
-        $isApproved  => '✔ APPROVED',
         $isRejected  => '✘ REJECTED',
+        $isApproved  => '✔ APPROVED',
         $isChecked   => '✔ CHECKED',
         default      => '⏳ PENDING',
     };

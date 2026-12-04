@@ -51,7 +51,7 @@
         }
         .tanggal-box {
             display: inline-block;
-            border: 1px solid #000;
+            border: 1px solid #d0d5dd;
             padding: 1px 8px;
             min-width: 28px;
             text-align: center;
@@ -64,13 +64,13 @@
             margin-bottom: 8px;
         }
         table.main td {
-            border: 1px solid #000;
+            border: 1px solid #d0d5dd;
             padding: 6px 8px;
             vertical-align: top;
             font-size: 10px;
         }
         table.main td.label {
-            background-color: #f5f5f5;
+            background-color: #eff6ff;
             font-weight: bold;
             width: 28%;
         }
@@ -87,7 +87,7 @@
             border-collapse: collapse;
         }
         .signature-table td {
-            border: 1px solid #000;
+            border: 1px solid #d0d5dd;
             text-align: center;
             padding: 5px;
             width: 20%;
@@ -113,7 +113,7 @@
         }
         .signature-name {
             font-size: 10px;
-            border-top: 1px solid #000;
+            border-top: 1px solid #d0d5dd;
             padding-top: 3px;
             margin-top: 3px;
         }
@@ -123,6 +123,7 @@
             font-style: italic;
         }
     </style>
+@include('pdf.partials.corporate-style')
 </head>
 <body>
 <div class="document">
@@ -215,151 +216,7 @@
 
 {{-- TANDA TANGAN --}}
 <div class="signature-section">
-<table class="signature-table" style="margin-top:0px;">
-<tr>
-
-{{-- KOLOM 1: PEMOHON — selalu SUBMITTED --}}
-<td>
-    <div style="font-size:10px;">Diajukan oleh /<br>Submitted by :</div>
-
-    <div class="signature-space">
-        <div style="
-            position:absolute; top:50%; left:50%;
-            transform:translate(-50%,-50%) rotate(-15deg);
-            border:3px solid #ff9100; border-radius:6px;
-            padding:3px 10px; color:#ff9100;
-            font-size:14px; font-weight:bold;
-            letter-spacing:2px; opacity:0.6;
-        ">✔ SUBMITTED</div>
-    </div>
-
-    <div class="signature-name">
-        {{ $record->user?->name ?? '' }}<br>
-        ({{ $labelPemohon ?? '' }})
-    </div>
-</td>
-
-{{-- KOLOM 2: ATASAN --}}
-<td>
-    <div style="font-size:10px;">Diperiksa oleh /<br>Checked by :</div>
-    <div class="signature-space">
-        @include('pdf.partials.stamp', [
-            'isCancelled' => $record->isCancelled(),
-            'isChecked'   => (bool) $record->approved_by_manager || $managerSudahDisetujuiFinance,
-            // Kolom Manager adalah tahapan pemeriksaan, sehingga tetap
-            // CHECKED meskipun persetujuan akhir sudah selesai.
-            'isApproved'  => false,
-            'isRejected'  => $rejectorIsAtasan,
-        ])
-    </div>
-    @if($isCancelled)
-        <div class="signature-name">
-            {{ $record->cancelledBy?->name ?? '-' }}<br>
-            <span class="signature-title">
-                {{ $record->cancelled_at?->format('d F Y, H:i') }} WIB
-            </span>
-        </div>
-    @elseif($pemeriksa)
-        <div class="signature-name">
-            {{ $pemeriksa->name }}<br>
-            ({{ $pemeriksa->jabatan ?? 'Manager' }})
-            @if($record->approved_by_manager && $record->approved_manager_at)
-                <br>
-                <span class="signature-title">
-                    {{ $record->approved_manager_at->format('d F Y, H:i') }} WIB
-                </span>
-            @elseif($managerSudahDisetujuiFinance && $record->approved_at)
-                <br>
-                <span class="signature-title">
-                    {{ $record->approved_at->format('d F Y, H:i') }} WIB
-                </span>
-            @endif
-        </div>
-    @else
-        <div class="signature-name">&nbsp;</div>
-    @endif
-</td>
-
-{{-- KOLOM 3: FINANCE MANAGER --}}
-<td>
-    <div style="font-size:10px;">Disetujui oleh /<br>Approved by :</div>
-    <div class="signature-space">
-        @if($isCancelled)
-            <div style="position:absolute;top:50%;left:50%;
-                transform:translate(-50%,-50%) rotate(-15deg);
-                border:3px solid #6b7280;border-radius:6px;
-                padding:3px 10px;color:#6b7280;
-                font-size:14px;font-weight:bold;
-                letter-spacing:2px;opacity:0.6;">
-                ✘ CANCELLED
-            </div>
-        @elseif($record->isApproved() && $record->approved_by)
-            <div style="position:absolute;top:50%;left:50%;
-                transform:translate(-50%,-50%) rotate(-15deg);
-                border:3px solid #16a34a;border-radius:6px;
-                padding:3px 10px;color:#16a34a;
-                font-size:14px;font-weight:bold;
-                letter-spacing:2px;opacity:0.6;">
-                ✔ APPROVED
-            </div>
-        @elseif($record->isRejected())
-            <div style="position:absolute;top:50%;left:50%;
-                transform:translate(-50%,-50%) rotate(-15deg);
-                border:3px solid #dc2626;border-radius:6px;
-                padding:3px 10px;color:#dc2626;
-                font-size:14px;font-weight:bold;
-                letter-spacing:2px;opacity:0.6;">
-                ✘ REJECTED
-            </div>
-        @else
-            <div style="position:absolute;top:50%;left:50%;
-                transform:translate(-50%,-50%) rotate(-15deg);
-                border:3px solid #d97706;border-radius:6px;
-                padding:3px 10px;color:#d97706;
-                font-size:14px;font-weight:bold;
-                letter-spacing:2px;opacity:0.6;">
-                ⏳ PENDING
-            </div>
-        @endif
-    </div>
-    @if($isCancelled)
-        <div class="signature-name">&nbsp;
-            <span class="signature-title">Financial Manager</span>
-        </div>
-    @elseif($record->approver && $record->isApproved())
-        <div class="signature-name">
-            {{ $record->approver->name }}<br>
-            <span class="signature-title">Financial Manager<br>
-                {{ $record->approved_at?->format('d F Y, H:i') }} WIB
-            </span>
-        </div>
-    @else
-        <div class="signature-name">&nbsp;
-            <span class="signature-title">Financial Manager</span>
-        </div>
-    @endif
-</td>
-
-{{-- KOLOM 4: VP --}}
-<td>
-    <div style="font-size:10px;">Disetujui oleh /<br>Approved by :</div>
-    <div class="signature-space"></div>
-    <div class="signature-name">&nbsp;
-        <span class="signature-title">Vice President</span>
-    </div>
-</td>
-
-{{-- KOLOM 5: DIRECTOR --}}
-<td>
-    <div style="font-size:10px;">Disetujui oleh /<br>Approved by :</div>
-    <div class="signature-space"></div>
-    <div class="signature-name">&nbsp;
-        <span class="signature-title">President Director</span>
-    </div>
-</td>
-
-</tr>
-</table>
+@include('pdf.partials.document-audit')
 </div>
 
 </div>
